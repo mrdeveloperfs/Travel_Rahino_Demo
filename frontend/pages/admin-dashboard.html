@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت - راهینو</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --bg-primary: #f0f2f5;
+            --accent-blue: #3b82f6;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+        body { background: var(--bg-primary); direction: rtl; display: flex; min-height: 100vh; }
+        
+        .sidebar {
+            position: fixed; right: 0; top: 0; width: var(--sidebar-width); height: 100vh;
+            background: #1a1a2e; color: #fff; display: flex; flex-direction: column;
+            padding: 1.5rem; z-index: 1000;
+        }
+        .sidebar-header { 
+            display: flex; align-items: center; gap: 0.75rem;
+            font-size: 1.5rem; font-weight: bold; margin-bottom: 2rem; 
+            padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-decoration: none;
+        }
+        
+        /* دکمه جمع‌کردن سایدبار */
+        .sidebar-toggle-btn {
+            position: absolute; left: -15px; top: 20px;
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 50%;
+            width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); z-index: 100;
+            color: #3b82f6; transition: 0.3s;
+        }
+        .sidebar-toggle-btn:hover { transform: rotate(180deg); }
+        
+        .nav-link {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+            border-radius: 12px; color: #94a3b8; text-decoration: none; transition: 0.3s; cursor: pointer; margin-bottom: 0.5rem;
+        }
+        .nav-link:hover, .nav-link.active { background: #3b82f6; color: #fff; }
+        .nav-link i { width: 24px; text-align: center; }
+        
+        .logout-btn {
+            margin-top: auto; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);
+            width: 100%; padding: 0.75rem; background: rgba(239,68,68,0.15); color: #ef4444;
+            border: 1px solid rgba(239,68,68,0.2); border-radius: 12px; cursor: pointer; font-size: 1rem;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: 0.3s;
+        }
+        .logout-btn:hover { background: #ef4444; color: #fff; }
+
+        .main-content { margin-right: var(--sidebar-width); flex: 1; padding: 1.5rem; display: flex; flex-direction: column; min-height: 100vh; }
+        
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fff; padding: 1rem 1.5rem; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 2rem;
+        }
+        .page-title { font-size: 1.5rem; font-weight: 700; color: #1a1a2e; }
+        .user-info { display: flex; align-items: center; gap: 0.5rem; }
+        .user-avatar { color: #3b82f6; font-size: 2rem; }
+
+        #pageContainer { flex: 1; width: 100%; min-height: 80vh; background: #fff; border-radius: 16px; overflow: hidden; border: none; }
+        iframe { width: 100%; height: 100%; border: none; display: block; min-height: 80vh; }
+
+        /* سایدبار جمع‌شونده */
+        .sidebar.collapsed { width: 80px; padding: 1.5rem 0.5rem; }
+        .sidebar.collapsed .sidebar-header span,
+        .sidebar.collapsed .nav-link span,
+        .sidebar.collapsed .sidebar-header .fa-map-marker-alt { display: none; }
+        .sidebar.collapsed .sidebar-header .logo-icon { font-size: 2rem; margin: 0 auto; display: block; }
+        .sidebar.collapsed .nav-link { justify-content: center; padding: 0.75rem 0; }
+        .sidebar.collapsed .nav-link i { font-size: 1.4rem; margin: 0; }
+        .sidebar.collapsed .sidebar-header { border-bottom: none; text-align: center; padding-bottom: 0.5rem; }
+        .sidebar { transition: width 0.35s ease, padding 0.35s ease; }
+        .main-content { transition: margin-right 0.35s ease; }
+        .sidebar.collapsed + .main-content { margin-right: 80px; }
+
+        /* منوی آکاردئونی */
+        .sidebar-content { overflow-y: auto; height: 100vh; padding-bottom: 2rem; }
+        .sidebar-content::-webkit-scrollbar { width: 4px; }
+        .sidebar-content::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 4px; }
+        .sidebar-content::-webkit-scrollbar-track { background: transparent; }
+        
+        .sidebar-nav { list-style: none; padding: 0; }
+        .sidebar-nav li.sidebar-header {
+            padding: 0.75rem 1rem 0.25rem; font-size: 0.75rem; color: #94a3b8;
+            text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .sidebar-nav li.sidebar-header .accordion-arrow {
+            font-size: 0.6rem; transition: transform 0.3s ease;
+        }
+        .sidebar-nav li.sidebar-header.open .accordion-arrow { transform: rotate(180deg); }
+        .sidebar-nav .submenu {
+            max-height: 0; overflow: hidden; transition: max-height 0.4s ease; padding: 0 0.5rem;
+        }
+        .sidebar-nav .submenu.open { max-height: 500px; }
+        .sidebar-nav .submenu .nav-link { padding: 0.5rem 1rem 0.5rem 2.5rem; font-size: 0.9rem; }
+
+        @media (max-width: 768px) {
+            .sidebar { right: calc(-1 * var(--sidebar-width)); }
+            .sidebar.open { right: 0; }
+            .main-content { margin-right: 0; }
+            .sidebar.collapsed + .main-content { margin-right: 0; }
+            .sidebar-toggle-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- سایدبار -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-toggle-btn" onclick="toggleSidebar()">
+            <i class="fas fa-chevron-left"></i>
+        </div>
+
+        <div class="sidebar-content">
+            <a class="sidebar-header" href="#">
+                <i class="fas fa-map-marker-alt logo-icon" style="color: #3b82f6; font-size: 1.5rem;"></i>
+                <span style="font-size: 1.5rem; font-weight: bold;">راهینو</span>
+            </a>
+            
+            <ul class="sidebar-nav">
+                <!-- مدیریت اصلی -->
+                <li class="sidebar-header open" onclick="toggleAccordion(this)">
+                    مدیریت اصلی
+                    <span class="accordion-arrow"><i class="fas fa-chevron-down"></i></span>
+                </li>
+                <ul class="submenu open">
+                    <li><a class="nav-link active" onclick="switchPage('dashboard.html')"><i class="fas fa-chart-pie"></i> <span>داشبورد</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('users.html')"><i class="fas fa-users"></i> <span>کاربران</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('bookings.html')"><i class="fas fa-calendar-check"></i> <span>رزروها</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('tickets.html')"><i class="fas fa-headset"></i> <span>پشتیبانی</span></a></li>
+                </ul>
+
+                <!-- مدیریت سفر -->
+                <li class="sidebar-header" onclick="toggleAccordion(this)">
+                    مدیریت سفر
+                    <span class="accordion-arrow"><i class="fas fa-chevron-down"></i></span>
+                </li>
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="switchPage('tours.html')"><i class="fas fa-umbrella-beach"></i> <span>تورها</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('leaders.html')"><i class="fas fa-user-tie"></i> <span>تور لیدرها</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('hotels.html')"><i class="fas fa-hotel"></i> <span>هتل‌ها</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('flights.html')"><i class="fas fa-plane"></i> <span>بلیط</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('cars.html')"><i class="fas fa-car"></i> <span>خودرو</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('experiences.html')"><i class="fas fa-ticket-alt"></i> <span>تجربیات</span></a></li>
+                </ul>
+
+                <!-- محتوا و راهنمایی -->
+                <li class="sidebar-header" onclick="toggleAccordion(this)">
+                    محتوا و راهنمایی
+                    <span class="accordion-arrow"><i class="fas fa-chevron-down"></i></span>
+                </li>
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="switchPage('blog.html')"><i class="fas fa-blog"></i> <span>بلاگ</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('ai-guide.html')"><i class="fas fa-robot"></i> <span>راهنمای هوشمند</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('events.html')"><i class="fas fa-calendar-alt"></i> <span>رویدادها</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('souvenirs.html')"><i class="fas fa-gift"></i> <span>سوغاتی</span></a></li>
+                </ul>
+
+                <!-- خدمات جانبی -->
+                <li class="sidebar-header" onclick="toggleAccordion(this)">
+                    خدمات جانبی
+                    <span class="accordion-arrow"><i class="fas fa-chevron-down"></i></span>
+                </li>
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="switchPage('insurance.html')"><i class="fas fa-shield-alt"></i> <span>بیمه</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('wallet.html')"><i class="fas fa-wallet"></i> <span>کیف پول</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('buddy.html')"><i class="fas fa-users"></i> <span>هم‌سفر</span></a></li>
+                </ul>
+
+                <!-- تنظیمات -->
+                <li class="sidebar-header" onclick="toggleAccordion(this)">
+                    تنظیمات و مدیریت
+                    <span class="accordion-arrow"><i class="fas fa-chevron-down"></i></span>
+                </li>
+                <ul class="submenu">
+                    <li><a class="nav-link" onclick="switchPage('user-profile.html')"><i class="fas fa-user-circle"></i> <span>پروفایل من</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('settings.html')"><i class="fas fa-cog"></i> <span>تنظیمات</span></a></li>
+                    <li><a class="nav-link" onclick="switchPage('content-manager.html')"><i class="fas fa-pencil-alt"></i> <span>مدیریت محتوا</span></a></li>
+                </ul>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> <span>خروج</span></button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- محتوای اصلی -->
+    <main class="main-content">
+        <header class="header">
+            <h1 class="page-title" id="pageTitle">داشبورد مدیریت</h1>
+            <div class="user-info">
+                <span>مدیر سیستم</span>
+                <i class="fas fa-user-circle user-avatar"></i>
+            </div>
+        </header>
+        
+        <div id="pageContainer">
+            <iframe src="dashboard.html" id="contentFrame"></iframe>
+        </div>
+    </main>
+
+    <script>
+        // بررسی احراز هویت
+        if (!localStorage.getItem('token')) {
+            window.location.href = 'login.html';
+        }
+
+        // نمایش و به‌روزرسانی نام و عکس مدیر از اطلاعات تازه‌شده حساب
+        const ADMIN_API_ORIGIN = window.location.origin;
+
+        function renderAdminIdentity(account) {
+            account = account || {};
+            const userInfo = document.querySelector('.user-info');
+            if (!userInfo) return;
+
+            const name = userInfo.querySelector('span');
+            if (name && account.fullName) name.textContent = account.fullName;
+
+            let avatar = userInfo.querySelector('#adminAvatar, .user-avatar');
+            const avatarPath = typeof account.avatar === 'string' ? account.avatar.trim() : '';
+            const hasAvatar = avatarPath && avatarPath !== 'default-avatar.png';
+
+            if (hasAvatar) {
+                const imageUrl = /^https?:\/\//i.test(avatarPath)
+                    ? avatarPath
+                    : `${ADMIN_API_ORIGIN}${avatarPath.startsWith('/') ? '' : '/'}${avatarPath}`;
+
+                if (!avatar || avatar.tagName !== 'IMG') {
+                    const image = document.createElement('img');
+                    image.id = 'adminAvatar';
+                    image.alt = 'عکس پروفایل مدیر';
+                    image.style.cssText = 'width:38px;height:38px;object-fit:cover;border-radius:50%;';
+                    if (avatar) avatar.replaceWith(image);
+                    else userInfo.appendChild(image);
+                    avatar = image;
+                }
+                avatar.onerror = function () { this.style.display = 'none'; };
+                avatar.onload = function () { this.style.display = 'block'; };
+                avatar.src = `${imageUrl}${imageUrl.includes('?') ? '&' : '?'}v=${Date.now()}`;
+            } else if (avatar && avatar.tagName === 'IMG') {
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-user-circle user-avatar';
+                icon.id = 'adminAvatar';
+                avatar.replaceWith(icon);
+            }
+        }
+
+        (async function loadAdminIdentity() {
+            let account = {};
+            try { account = JSON.parse(localStorage.getItem('user') || '{}'); } catch (_error) {}
+            renderAdminIdentity(account);
+
+            const token = localStorage.getItem('token');
+            if (!token) return;
+            try {
+                const response = await fetch(`${ADMIN_API_ORIGIN}/api/user/profile`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (!response.ok) return;
+                const freshAccount = await response.json();
+                account = { ...account, ...freshAccount };
+                localStorage.setItem('user', JSON.stringify(account));
+                renderAdminIdentity(account);
+            } catch (error) {
+                console.warn('دریافت اطلاعات پروفایل مدیر انجام نشد:', error);
+            }
+        })();
+
+        // پس از ذخیره پروفایل در iframe، هدر داشبورد نیز بی‌درنگ به‌روزرسانی شود.
+        window.addEventListener('message', function (event) {
+            if (event.origin !== window.location.origin) return;
+            if (event.data && event.data.type === 'travela-profile-updated' && event.data.user) {
+                renderAdminIdentity(event.data.user);
+            }
+        });
+
+        // تغییر صفحه
+        function switchPage(pageUrl) {
+            document.getElementById('contentFrame').src = pageUrl;
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            event.target.closest('.nav-link').classList.add('active');
+        }
+
+        // خروج
+        function logout() {
+            if(confirm('آیا مطمئن هستید؟')) {
+                localStorage.clear();
+                window.location.href = 'login.html';
+            }
+        }
+
+        // جمع‌کردن سایدبار
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        }
+
+        // آکاردئون
+        function toggleAccordion(headerElement) {
+            headerElement.classList.toggle('open');
+            const submenu = headerElement.nextElementSibling;
+            if (submenu && submenu.classList.contains('submenu')) {
+                submenu.classList.toggle('open');
+            }
+        }
+
+        // بستن زیرمنوها در حالت جمع‌شده
+        const sidebarElement = document.getElementById('sidebar');
+        const observer = new MutationObserver(() => {
+            if (sidebarElement.classList.contains('collapsed')) {
+                document.querySelectorAll('.submenu.open').forEach(el => el.classList.remove('open'));
+                document.querySelectorAll('.sidebar-header.open').forEach(el => el.classList.remove('open'));
+            }
+        });
+        observer.observe(sidebarElement, { attributes: true, attributeFilter: ['class'] });
+    </script>
+</body>
+</html>

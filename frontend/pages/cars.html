@@ -1,0 +1,4189 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>مدیریت حمل‌ونقل - تراولا</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    >
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --text: #334155;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 1.5rem;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .page-title i {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .page-title h1 {
+            color: var(--dark);
+            font-size: 1.5rem;
+        }
+
+        .page-title p {
+            color: var(--muted);
+            font-size: .82rem;
+            margin-top: .25rem;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 9px;
+            padding: .7rem 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .45rem;
+            font-size: .85rem;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 1.4rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, .05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+
+        .section-header h2 {
+            color: var(--dark);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem;
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: .6rem;
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--dark);
+            font-size: 1.35rem;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: .76rem;
+        }
+
+        .main-tabs {
+            display: flex;
+            gap: .5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .main-tab {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--muted);
+            padding: .75rem 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .main-tab.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        .vehicle-types {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .vehicle-type {
+            border: 2px solid var(--border);
+            background: #fff;
+            border-radius: 14px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .vehicle-type:hover {
+            border-color: var(--primary);
+        }
+
+        .vehicle-type.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .vehicle-type-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dbeafe;
+            color: var(--primary);
+            font-size: 1.35rem;
+            margin-bottom: .7rem;
+        }
+
+        .vehicle-type h3 {
+            color: var(--dark);
+            margin-bottom: .25rem;
+            font-size: .95rem;
+        }
+
+        .vehicle-type p {
+            color: var(--muted);
+            font-size: .75rem;
+            line-height: 1.7;
+        }
+
+        .vehicle-form {
+            display: none;
+        }
+
+        .vehicle-form.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: .4rem;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: .82rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: .72rem;
+            background: #fff;
+            color: #1e293b;
+            font-size: .84rem;
+        }
+
+        .form-group textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+        }
+
+        .required {
+            color: var(--danger);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: .6rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .form-note {
+            padding: .8rem 1rem;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            border-radius: 9px;
+            font-size: .78rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th,
+        td {
+            padding: .8rem;
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+            font-size: .78rem;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .vehicle-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .3rem .6rem;
+            border-radius: 20px;
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .vehicle-car {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .vehicle-bus {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .vehicle-train {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            padding: .3rem .6rem;
+            border-radius: 20px;
+            font-size: .68rem;
+            font-weight: 700;
+        }
+
+        .status-approved,
+        .status-published {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-draft {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .status-paused {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .actions {
+            display: flex;
+            gap: .3rem;
+            flex-wrap: wrap;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .approve {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .reject {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .filters {
+            display: flex;
+            gap: .6rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .filters input,
+        .filters select {
+            padding: .65rem;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: #fff;
+            font-family: inherit;
+            min-width: 160px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--muted);
+        }
+
+        .empty i {
+            display: block;
+            font-size: 2.5rem;
+            color: #cbd5e1;
+            margin-bottom: .8rem;
+        }
+
+        .toast {
+            position: fixed;
+            left: 1.5rem;
+            bottom: 1.5rem;
+            background: #1e293b;
+            color: #fff;
+            padding: .85rem 1.1rem;
+            border-radius: 10px;
+            min-width: 260px;
+            opacity: 0;
+            transform: translateY(100px);
+            transition: .3s;
+            z-index: 99999;
+            font-size: .82rem;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            background: #047857;
+        }
+
+        .toast.error {
+            background: #b91c1c;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .6);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 450px;
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .modal-box h3 {
+            color: var(--dark);
+            margin-bottom: .7rem;
+        }
+
+        .modal-box p {
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: .5rem;
+        }
+
+        @media (max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 750px) {
+            body {
+                padding: 1rem;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .vehicle-types {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="page-header">
+
+    <div class="page-title">
+
+        <i class="fas fa-route"></i>
+
+        <div>
+            <h1>مدیریت حمل‌ونقل</h1>
+            <p>مدیریت وسایل نقلیه و درخواست‌های رانندگان</p>
+        </div>
+
+    </div>
+
+    <button
+        class="btn btn-outline"
+        onclick="loadAll()"
+    >
+        <i class="fas fa-sync-alt"></i>
+        بروزرسانی
+    </button>
+
+</header>
+
+
+<!-- ==================== STATISTICS ==================== -->
+
+<section class="stats">
+
+    <div class="stat">
+        <div class="stat-icon">
+            <i class="fas fa-car"></i>
+        </div>
+        <strong id="carCount">0</strong>
+        <span>خودروهای سواری</span>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">
+            <i class="fas fa-bus"></i>
+        </div>
+        <strong id="busCount">0</strong>
+        <span>اتوبوس‌ها</span>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">
+            <i class="fas fa-train"></i>
+        </div>
+        <strong id="trainCount">0</strong>
+        <span>قطارها</span>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">
+            <i class="fas fa-clock"></i>
+        </div>
+        <strong id="driverPendingCount">0</strong>
+        <span>رانندگان در انتظار</span>
+    </div>
+
+    <div class="stat">
+        <div class="stat-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <strong id="driverApprovedCount">0</strong>
+        <span>رانندگان تأییدشده</span>
+    </div>
+
+</section>
+
+
+<!-- ==================== MAIN TABS ==================== -->
+
+<div class="main-tabs">
+
+    <button
+        class="main-tab active"
+        onclick="switchMainTab('vehicles')"
+    >
+        <i class="fas fa-bus"></i>
+        مدیریت وسایل نقلیه
+    </button>
+
+    <button
+        class="main-tab"
+        onclick="switchMainTab('drivers')"
+    >
+        <i class="fas fa-users"></i>
+        مدیریت رانندگان
+    </button>
+
+</div>
+
+
+<!-- =========================================================
+     VEHICLES
+========================================================= -->
+
+<section
+    id="content-vehicles"
+    class="main-content active"
+>
+
+    <div class="card">
+
+        <div class="section-header">
+
+            <h2>
+                <i class="fas fa-plus-circle"></i>
+                ثبت وسیله نقلیه
+            </h2>
+
+            <span
+                id="editMode"
+                style="
+                    display:none;
+                    color:#2563eb;
+                    font-size:.8rem;
+                    font-weight:700;
+                "
+            >
+                حالت ویرایش
+            </span>
+
+        </div>
+
+
+        <div class="vehicle-types">
+
+            <div
+                class="vehicle-type active"
+                data-type="car"
+                onclick="selectVehicleType('car')"
+            >
+                <div class="vehicle-type-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+
+                <h3>خودروی سواری</h3>
+
+                <p>
+                    اطلاعات خودرو، راننده، پلاک،
+                    ظرفیت و مسیر فعالیت
+                </p>
+            </div>
+
+
+            <div
+                class="vehicle-type"
+                data-type="bus"
+                onclick="selectVehicleType('bus')"
+            >
+                <div class="vehicle-type-icon">
+                    <i class="fas fa-bus"></i>
+                </div>
+
+                <h3>اتوبوس</h3>
+
+                <p>
+                    اطلاعات اتوبوس، ظرفیت مسافر،
+                    راننده، مسیر و سرویس
+                </p>
+            </div>
+
+
+            <div
+                class="vehicle-type"
+                data-type="train"
+                onclick="selectVehicleType('train')"
+            >
+                <div class="vehicle-type-icon">
+                    <i class="fas fa-train"></i>
+                </div>
+
+                <h3>قطار</h3>
+
+                <p>
+                    اطلاعات قطار، اپراتور،
+                    مسیر، ظرفیت و زمان سرویس
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             CAR FORM
+        ================================================= -->
+
+        <form
+            id="carForm"
+            class="vehicle-form active"
+        >
+
+            <input
+                type="hidden"
+                id="carId"
+            >
+
+            <div class="form-note">
+
+                <i class="fas fa-info-circle"></i>
+
+                اطلاعات خودرو مستقیماً در PostgreSQL ذخیره می‌شود.
+
+            </div>
+
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>
+                        نام / مدل خودرو
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="carModel"
+                        placeholder="مثلاً پژو ۲۰۷"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>سال ساخت</label>
+
+                    <input
+                        type="text"
+                        id="carYear"
+                        placeholder="مثلاً ۱۴۰۳"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>پلاک</label>
+
+                    <input
+                        type="text"
+                        id="carPlate"
+                        placeholder="مثلاً ۱۲۳۴۵ ایران ۶۷"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نام راننده</label>
+
+                    <input
+                        type="text"
+                        id="carDriver"
+                        placeholder="نام راننده"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        مبدأ فعالیت
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="carOrigin"
+                        placeholder="مثلاً تهران"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        مقصد فعالیت
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="carDestination"
+                        placeholder="مثلاً شمال"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        ظرفیت
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="carCapacity"
+                        min="1"
+                        value="4"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>صندلی قابل فروش</label>
+
+                    <input
+                        type="number"
+                        id="carSeats"
+                        min="0"
+                        value="4"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نوع سرویس</label>
+
+                    <select id="carServiceType">
+
+                        <option value="city">
+                            شهری
+                        </option>
+
+                        <option value="intercity">
+                            بین‌شهری
+                        </option>
+
+                        <option value="both">
+                            هر دو
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نوع فعالیت</label>
+
+                    <select id="carRentType">
+
+                        <option value="passenger">
+                            مسافربری
+                        </option>
+
+                        <option value="rental">
+                            اجاره‌ای
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>قیمت پایه</label>
+
+                    <input
+                        type="number"
+                        id="carPrice"
+                        min="0"
+                        value="0"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>وضعیت فروش</label>
+
+                    <select id="carStatus">
+
+                        <option value="published">
+                            منتشر شده
+                        </option>
+
+                        <option value="draft">
+                            پیش‌نویس
+                        </option>
+
+                        <option value="paused">
+                            توقف فروش
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>توضیحات</label>
+
+                    <textarea
+                        id="carNotes"
+                        placeholder="توضیحات خودرو..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="btn btn-success"
+                >
+                    <i class="fas fa-save"></i>
+                    ذخیره خودرو
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    onclick="resetForms()"
+                >
+                    پاک کردن
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- =================================================
+             BUS FORM
+        ================================================= -->
+
+        <form
+            id="busForm"
+            class="vehicle-form"
+        >
+
+            <input
+                type="hidden"
+                id="busId"
+            >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>
+                        مدل / نام اتوبوس
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="busModel"
+                        placeholder="مثلاً ولوو B9"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>سال ساخت</label>
+
+                    <input
+                        type="text"
+                        id="busYear"
+                        placeholder="مثلاً ۱۴۰۲"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>پلاک</label>
+
+                    <input
+                        type="text"
+                        id="busPlate"
+                        placeholder="شماره پلاک اتوبوس"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نام راننده</label>
+
+                    <input
+                        type="text"
+                        id="busDriver"
+                        placeholder="نام راننده"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        مبدأ
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="busOrigin"
+                        placeholder="مثلاً تهران"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        مقصد
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="busDestination"
+                        placeholder="مثلاً مشهد"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        ظرفیت مسافر
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="number"
+                        id="busCapacity"
+                        min="1"
+                        value="44"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>صندلی قابل فروش</label>
+
+                    <input
+                        type="number"
+                        id="busSeats"
+                        min="0"
+                        value="44"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نوع سرویس</label>
+
+                    <select id="busServiceType">
+
+                        <option value="intercity">
+                            بین‌شهری
+                        </option>
+
+                        <option value="city">
+                            شهری
+                        </option>
+
+                        <option value="both">
+                            هر دو
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نوع فعالیت</label>
+
+                    <select id="busRentType">
+
+                        <option value="passenger">
+                            مسافربری
+                        </option>
+
+                        <option value="rental">
+                            اجاره‌ای
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>قیمت پایه</label>
+
+                    <input
+                        type="number"
+                        id="busPrice"
+                        min="0"
+                        value="0"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>وضعیت فروش</label>
+
+                    <select id="busStatus">
+
+                        <option value="published">
+                            منتشر شده
+                        </option>
+
+                        <option value="draft">
+                            پیش‌نویس
+                        </option>
+
+                        <option value="paused">
+                            توقف فروش
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>توضیحات اتوبوس</label>
+
+                    <textarea
+                        id="busNotes"
+                        placeholder="مثلاً اتوبوس VIP، دارای سیستم تهویه و..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="btn btn-success"
+                >
+                    <i class="fas fa-save"></i>
+                    ذخیره اتوبوس
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    onclick="resetForms()"
+                >
+                    پاک کردن
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- =================================================
+             TRAIN FORM
+        ================================================= -->
+
+        <form
+            id="trainForm"
+            class="vehicle-form"
+        >
+
+            <input
+                type="hidden"
+                id="trainId"
+            >
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>
+                        نام / مدل قطار
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="trainModel"
+                        placeholder="مثلاً قطار فدک"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>سال / مدل</label>
+
+                    <input
+                        type="text"
+                        id="trainYear"
+                        placeholder="مثلاً ۱۴۰۳"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>شماره قطار</label>
+
+                    <input
+                        type="text"
+                        id="trainNumber"
+                        placeholder="مثلاً ۱۲۳۴"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>اپراتور / شرکت</label>
+
+                    <input
+                        type="text"
+                        id="trainOperator"
+                        placeholder="مثلاً شرکت راه‌آهن"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        مبدأ
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="trainOrigin"
+                        placeholder="مثلاً تهران"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>
+                        مقصد
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="trainDestination"
+                        placeholder="مثلاً مشهد"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>ظرفیت کل</label>
+
+                    <input
+                        type="number"
+                        id="trainCapacity"
+                        min="1"
+                        value="300"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>صندلی قابل فروش</label>
+
+                    <input
+                        type="number"
+                        id="trainSeats"
+                        min="0"
+                        value="300"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نوع سرویس</label>
+
+                    <select id="trainServiceType">
+
+                        <option value="intercity">
+                            بین‌شهری
+                        </option>
+
+                        <option value="city">
+                            شهری
+                        </option>
+
+                        <option value="both">
+                            هر دو
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>نوع فعالیت</label>
+
+                    <select id="trainRentType">
+
+                        <option value="passenger">
+                            مسافربری
+                        </option>
+
+                        <option value="rental">
+                            اجاره‌ای
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>قیمت پایه</label>
+
+                    <input
+                        type="number"
+                        id="trainPrice"
+                        min="0"
+                        value="0"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>تاریخ سرویس</label>
+
+                    <input
+                        type="date"
+                        id="trainDate"
+                    >
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label>توضیحات قطار</label>
+
+                    <textarea
+                        id="trainNotes"
+                        placeholder="توضیحات قطار..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="btn btn-success"
+                >
+                    <i class="fas fa-save"></i>
+                    ذخیره قطار
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    onclick="resetForms()"
+                >
+                    پاک کردن
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ================= VEHICLES TABLE ================= -->
+
+    <div class="card">
+
+        <div class="section-header">
+
+            <h2>
+                <i class="fas fa-list"></i>
+                جدول مدیریت وسایل نقلیه
+            </h2>
+
+        </div>
+
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="vehicleSearch"
+                placeholder="جستجو..."
+                oninput="filterVehicles()"
+            >
+
+            <select
+                id="vehicleTypeFilter"
+                onchange="filterVehicles()"
+            >
+                <option value="all">همه انواع</option>
+                <option value="car">خودرو</option>
+                <option value="bus">اتوبوس</option>
+                <option value="train">قطار</option>
+            </select>
+
+            <select
+                id="vehicleStatusFilter"
+                onchange="filterVehicles()"
+            >
+                <option value="all">همه وضعیت‌ها</option>
+                <option value="published">منتشر شده</option>
+                <option value="draft">پیش‌نویس</option>
+                <option value="paused">توقف فروش</option>
+            </select>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>#</th>
+                        <th>نوع</th>
+                        <th>نام / مدل</th>
+                        <th>راننده / اپراتور</th>
+                        <th>مبدأ</th>
+                        <th>مقصد</th>
+                        <th>ظرفیت</th>
+                        <th>قیمت</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="vehiclesTable">
+
+                    <tr>
+                        <td colspan="10">
+                            <div class="empty">
+                                <i class="fas fa-route"></i>
+                                در حال دریافت اطلاعات...
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     DRIVERS
+========================================================= -->
+
+<section
+    id="content-drivers"
+    class="main-content"
+>
+
+    <div class="card">
+
+        <div class="section-header">
+
+            <h2>
+                <i class="fas fa-users"></i>
+                مدیریت درخواست‌های رانندگان
+            </h2>
+
+        </div>
+
+
+        <div class="form-note">
+
+            <i class="fas fa-info-circle"></i>
+
+            رانندگان پس از تأیید یا رد شدن از جدول حذف نمی‌شوند
+            و مدیر می‌تواند در آینده دوباره وضعیت آن‌ها را مدیریت کند.
+
+        </div>
+
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="driverSearch"
+                placeholder="نام، تلفن، خودرو یا پلاک..."
+                oninput="filterDrivers()"
+            >
+
+            <select
+                id="driverStatusFilter"
+                onchange="filterDrivers()"
+            >
+
+                <option value="all">
+                    همه وضعیت‌ها
+                </option>
+
+                <option value="pending">
+                    در انتظار
+                </option>
+
+                <option value="approved">
+                    تأیید شده
+                </option>
+
+                <option value="rejected">
+                    رد شده
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>#</th>
+                        <th>نام راننده</th>
+                        <th>تلفن</th>
+                        <th>خودرو</th>
+                        <th>سال</th>
+                        <th>پلاک</th>
+                        <th>نوع سرویس</th>
+                        <th>وضعیت درخواست</th>
+                        <th>وضعیت خدمت</th>
+                        <th>عملیات</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="driversTable">
+
+                    <tr>
+                        <td colspan="10">
+                            <div class="empty">
+                                <i class="fas fa-users"></i>
+                                در حال دریافت رانندگان...
+                            </div>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     CONFIRM MODAL
+========================================================= -->
+
+<div
+    id="confirmModal"
+    class="modal"
+>
+
+    <div class="modal-box">
+
+        <h3 id="confirmTitle">
+            تأیید عملیات
+        </h3>
+
+        <p id="confirmMessage">
+            آیا از انجام این عملیات مطمئن هستید؟
+        </p>
+
+        <div class="modal-actions">
+
+            <button
+                class="btn btn-danger"
+                id="confirmYes"
+            >
+                تأیید
+            </button>
+
+            <button
+                class="btn btn-secondary"
+                onclick="closeConfirm()"
+            >
+                انصراف
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     TOAST
+========================================================= -->
+
+<div
+    id="toast"
+    class="toast"
+></div>
+
+
+<script>
+
+    /* =========================================================
+       CONFIG
+    ========================================================= */
+
+    const API_BASE = '/api';
+
+    const token =
+        localStorage.getItem('token') ||
+        localStorage.getItem('accessToken') ||
+        '';
+
+    let vehicles = [];
+    let drivers = [];
+
+    let editingVehicleId = null;
+
+    let confirmCallback = null;
+
+
+    /* =========================================================
+       HEADERS
+    ========================================================= */
+
+    function headers(includeJson = false) {
+
+        const result = {};
+
+        if (includeJson) {
+            result['Content-Type'] = 'application/json';
+        }
+
+        if (token) {
+            result['Authorization'] = `Bearer ${token}`;
+        }
+
+        return result;
+    }
+
+
+    /* =========================================================
+       TOAST
+    ========================================================= */
+
+    let toastTimer = null;
+
+    function showToast(message, type = 'success') {
+
+        const toast =
+            document.getElementById('toast');
+
+        toast.textContent = message;
+
+        toast.className =
+            `toast show ${type}`;
+
+        clearTimeout(toastTimer);
+
+        toastTimer =
+            setTimeout(() => {
+
+                toast.className = 'toast';
+
+            }, 3500);
+    }
+
+
+    /* =========================================================
+       CONFIRM
+    ========================================================= */
+
+    function showConfirm(
+        title,
+        message,
+        callback
+    ) {
+
+        document.getElementById(
+            'confirmTitle'
+        ).textContent = title;
+
+        document.getElementById(
+            'confirmMessage'
+        ).textContent = message;
+
+        confirmCallback = callback;
+
+        document.getElementById(
+            'confirmModal'
+        ).classList.add('show');
+    }
+
+
+    function closeConfirm() {
+
+        document.getElementById(
+            'confirmModal'
+        ).classList.remove('show');
+
+        confirmCallback = null;
+    }
+
+
+    document.getElementById(
+        'confirmYes'
+    ).addEventListener(
+        'click',
+        async () => {
+
+            if (confirmCallback) {
+
+                const callback =
+                    confirmCallback;
+
+                closeConfirm();
+
+                await callback();
+            }
+        }
+    );
+
+
+    /* =========================================================
+       MAIN TAB
+    ========================================================= */
+
+    function switchMainTab(tab) {
+
+        document
+            .querySelectorAll('.main-tab')
+            .forEach(button => {
+
+                button.classList.remove('active');
+
+            });
+
+        document
+            .querySelectorAll('.main-content')
+            .forEach(content => {
+
+                content.classList.remove('active');
+
+            });
+
+
+        if (tab === 'vehicles') {
+
+            document
+                .querySelectorAll('.main-tab')[0]
+                .classList.add('active');
+
+            document
+                .getElementById('content-vehicles')
+                .classList.add('active');
+
+        } else {
+
+            document
+                .querySelectorAll('.main-tab')[1]
+                .classList.add('active');
+
+            document
+                .getElementById('content-drivers')
+                .classList.add('active');
+
+        }
+    }
+
+
+    /* =========================================================
+       VEHICLE TYPE
+    ========================================================= */
+
+    function selectVehicleType(type) {
+
+        document
+            .querySelectorAll('.vehicle-type')
+            .forEach(item => {
+
+                item.classList.toggle(
+                    'active',
+                    item.dataset.type === type
+                );
+
+            });
+
+
+        document
+            .querySelectorAll('.vehicle-form')
+            .forEach(form => {
+
+                form.classList.remove('active');
+
+            });
+
+
+        const form =
+            document.getElementById(
+                `${type}Form`
+            );
+
+        if (form) {
+            form.classList.add('active');
+        }
+    }
+
+
+    /* =========================================================
+       CREATE / UPDATE CAR
+    ========================================================= */
+
+    document
+        .getElementById('carForm')
+        .addEventListener(
+            'submit',
+            async event => {
+
+                event.preventDefault();
+
+
+                const model =
+                    document
+                        .getElementById('carModel')
+                        .value
+                        .trim();
+
+
+                const data = {
+
+                    type: 'car',
+
+                    /*
+                     * مهم:
+                     * Transport.name در Sequelize اجباری است.
+                     * بنابراین name را حتماً ارسال می‌کنیم.
+                     */
+                    name: model,
+
+                    carModel: model,
+
+                    modelYear:
+                        document
+                            .getElementById('carYear')
+                            .value
+                            .trim(),
+
+                    plateNumber:
+                        document
+                            .getElementById('carPlate')
+                            .value
+                            .trim(),
+
+                    driverName:
+                        document
+                            .getElementById('carDriver')
+                            .value
+                            .trim(),
+
+                    origin:
+                        document
+                            .getElementById('carOrigin')
+                            .value
+                            .trim(),
+
+                    destination:
+                        document
+                            .getElementById('carDestination')
+                            .value
+                            .trim(),
+
+                    capacity:
+                        Number(
+                            document
+                                .getElementById('carCapacity')
+                                .value
+                        ) || 1,
+
+                    availableSeats:
+                        Number(
+                            document
+                                .getElementById('carSeats')
+                                .value
+                        ) || 0,
+
+                    serviceType:
+                        document
+                            .getElementById('carServiceType')
+                            .value,
+
+                    rentType:
+                        document
+                            .getElementById('carRentType')
+                            .value,
+
+                    economyPrice:
+                        Number(
+                            document
+                                .getElementById('carPrice')
+                                .value
+                        ) || 0,
+
+                    status:
+                        document
+                            .getElementById('carStatus')
+                            .value,
+
+                    isPublished:
+                        document
+                            .getElementById('carStatus')
+                            .value === 'published',
+
+                    notes:
+                        document
+                            .getElementById('carNotes')
+                            .value
+                            .trim()
+                };
+
+
+                await saveVehicle(
+                    'car',
+                    data
+                );
+
+            }
+        );
+
+
+    /* =========================================================
+       CREATE / UPDATE BUS
+    ========================================================= */
+
+    document
+        .getElementById('busForm')
+        .addEventListener(
+            'submit',
+            async event => {
+
+                event.preventDefault();
+
+
+                const model =
+                    document
+                        .getElementById('busModel')
+                        .value
+                        .trim();
+
+
+                const data = {
+
+                    type: 'bus',
+
+                    /*
+                     * مهم:
+                     * Transport.name اجباری است.
+                     */
+                    name: model,
+
+                    carModel: model,
+
+                    modelYear:
+                        document
+                            .getElementById('busYear')
+                            .value
+                            .trim(),
+
+                    plateNumber:
+                        document
+                            .getElementById('busPlate')
+                            .value
+                            .trim(),
+
+                    driverName:
+                        document
+                            .getElementById('busDriver')
+                            .value
+                            .trim(),
+
+                    origin:
+                        document
+                            .getElementById('busOrigin')
+                            .value
+                            .trim(),
+
+                    destination:
+                        document
+                            .getElementById('busDestination')
+                            .value
+                            .trim(),
+
+                    capacity:
+                        Number(
+                            document
+                                .getElementById('busCapacity')
+                                .value
+                        ) || 1,
+
+                    availableSeats:
+                        Number(
+                            document
+                                .getElementById('busSeats')
+                                .value
+                        ) || 0,
+
+                    serviceType:
+                        document
+                            .getElementById('busServiceType')
+                            .value,
+
+                    rentType:
+                        document
+                            .getElementById('busRentType')
+                            .value,
+
+                    economyPrice:
+                        Number(
+                            document
+                                .getElementById('busPrice')
+                                .value
+                        ) || 0,
+
+                    status:
+                        document
+                            .getElementById('busStatus')
+                            .value,
+
+                    isPublished:
+                        document
+                            .getElementById('busStatus')
+                            .value === 'published',
+
+                    notes:
+                        document
+                            .getElementById('busNotes')
+                            .value
+                            .trim()
+                };
+
+
+                await saveVehicle(
+                    'bus',
+                    data
+                );
+
+            }
+        );
+
+
+    /* =========================================================
+       CREATE / UPDATE TRAIN
+    ========================================================= */
+
+    document
+        .getElementById('trainForm')
+        .addEventListener(
+            'submit',
+            async event => {
+
+                event.preventDefault();
+
+
+                const model =
+                    document
+                        .getElementById('trainModel')
+                        .value
+                        .trim();
+
+
+                const operator =
+                    document
+                        .getElementById('trainOperator')
+                        .value
+                        .trim();
+
+
+                const trainNumber =
+                    document
+                        .getElementById('trainNumber')
+                        .value
+                        .trim();
+
+
+                const trainDate =
+                    document
+                        .getElementById('trainDate')
+                        .value;
+
+
+                const notes =
+                    document
+                        .getElementById('trainNotes')
+                        .value
+                        .trim();
+
+
+                const extraInfo = [
+
+                    trainNumber
+                        ? `شماره قطار: ${trainNumber}`
+                        : '',
+
+                    operator
+                        ? `اپراتور: ${operator}`
+                        : '',
+
+                    notes
+
+                ]
+                    .filter(Boolean)
+                    .join(' | ');
+
+
+                const data = {
+
+                    type: 'train',
+
+                    /*
+                     * مهم:
+                     * Transport.name اجباری است.
+                     */
+                    name: model,
+
+                    carModel: model,
+
+                    modelYear:
+                        document
+                            .getElementById('trainYear')
+                            .value
+                            .trim(),
+
+                    driverName:
+                        operator,
+
+                    origin:
+                        document
+                            .getElementById('trainOrigin')
+                            .value
+                            .trim(),
+
+                    destination:
+                        document
+                            .getElementById('trainDestination')
+                            .value
+                            .trim(),
+
+                    capacity:
+                        Number(
+                            document
+                                .getElementById('trainCapacity')
+                                .value
+                        ) || 1,
+
+                    availableSeats:
+                        Number(
+                            document
+                                .getElementById('trainSeats')
+                                .value
+                        ) || 0,
+
+                    serviceType:
+                        document
+                            .getElementById('trainServiceType')
+                            .value,
+
+                    rentType:
+                        document
+                            .getElementById('trainRentType')
+                            .value,
+
+                    economyPrice:
+                        Number(
+                            document
+                                .getElementById('trainPrice')
+                                .value
+                        ) || 0,
+
+                    appointmentDate:
+                        trainDate || null,
+
+                    status: 'published',
+
+                    isPublished: true,
+
+                    notes: extraInfo
+                };
+
+
+                await saveVehicle(
+                    'train',
+                    data
+                );
+
+            }
+        );
+
+
+    /* =========================================================
+       SAVE VEHICLE
+    ========================================================= */
+
+    async function saveVehicle(
+        type,
+        data
+    ) {
+
+        /*
+         * لایه محافظ دوم:
+         * حتی اگر فرم name را فراموش کند،
+         * از carModel برای name استفاده می‌کنیم.
+         */
+
+        if (!data.name) {
+            data.name =
+                data.carModel ||
+                '';
+        }
+
+
+        if (!data.name) {
+
+            showToast(
+                'نام یا مدل وسیله الزامی است.',
+                'error'
+            );
+
+            return;
+        }
+
+
+        if (!data.origin) {
+
+            showToast(
+                'مبدأ الزامی است.',
+                'error'
+            );
+
+            return;
+        }
+
+
+        if (!data.destination) {
+
+            showToast(
+                'مقصد الزامی است.',
+                'error'
+            );
+
+            return;
+        }
+
+
+        if (
+            data.availableSeats >
+            data.capacity
+        ) {
+
+            showToast(
+                'تعداد صندلی قابل فروش نمی‌تواند بیشتر از ظرفیت باشد.',
+                'error'
+            );
+
+            return;
+        }
+
+
+        try {
+
+            let response;
+
+
+            if (editingVehicleId) {
+
+                response =
+                    await fetch(
+                        `${API_BASE}/admin/transports/${editingVehicleId}`,
+                        {
+                            method: 'PUT',
+                            headers: headers(true),
+                            body: JSON.stringify(data)
+                        }
+                    );
+
+            } else {
+
+                response =
+                    await fetch(
+                        `${API_BASE}/admin/transports`,
+                        {
+                            method: 'POST',
+                            headers: headers(true),
+                            body: JSON.stringify(data)
+                        }
+                    );
+            }
+
+
+            const result =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.message ||
+                    'خطا در ذخیره وسیله نقلیه'
+                );
+            }
+
+
+            showToast(
+                editingVehicleId
+                    ? 'وسیله نقلیه ویرایش شد.'
+                    : 'وسیله نقلیه با موفقیت ثبت شد.'
+            );
+
+
+            resetForms();
+
+            await loadVehicles();
+
+        } catch (error) {
+
+            console.error(
+                'saveVehicle error:',
+                error
+            );
+
+
+            showToast(
+                error.message ||
+                'خطا در ارتباط با سرور.',
+                'error'
+            );
+        }
+    }
+
+
+    /* =========================================================
+       LOAD VEHICLES
+    ========================================================= */
+
+    async function loadVehicles() {
+
+        try {
+
+            const response =
+                await fetch(
+                    `${API_BASE}/admin/transports`,
+                    {
+                        headers: headers()
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    'خطا در دریافت وسایل نقلیه'
+                );
+            }
+
+
+            const data =
+                await response.json();
+
+
+            vehicles =
+                Array.isArray(data)
+                    ? data
+                    : [];
+
+
+            updateVehicleStats();
+
+            renderVehicles(vehicles);
+
+        } catch (error) {
+
+            console.error(
+                'loadVehicles:',
+                error
+            );
+
+
+            vehicles = [];
+
+            updateVehicleStats();
+
+            renderVehicles([]);
+
+            showToast(
+                error.message ||
+                'خطا در دریافت وسایل نقلیه.',
+                'error'
+            );
+        }
+    }
+
+
+    /* =========================================================
+       FILTER VEHICLES
+    ========================================================= */
+
+    function filterVehicles() {
+
+        const search =
+            document
+                .getElementById('vehicleSearch')
+                .value
+                .trim()
+                .toLowerCase();
+
+
+        const type =
+            document
+                .getElementById('vehicleTypeFilter')
+                .value;
+
+
+        const status =
+            document
+                .getElementById('vehicleStatusFilter')
+                .value;
+
+
+        const filtered =
+            vehicles.filter(
+                vehicle => {
+
+                    const text = [
+
+                        vehicle.name,
+
+                        vehicle.carModel,
+
+                        vehicle.driverName,
+
+                        vehicle.origin,
+
+                        vehicle.destination
+
+                    ]
+                        .filter(Boolean)
+                        .join(' ')
+                        .toLowerCase();
+
+
+                    return (
+
+                        (
+                            !search ||
+                            text.includes(search)
+                        )
+
+                        &&
+
+                        (
+                            type === 'all' ||
+                            vehicle.type === type
+                        )
+
+                        &&
+
+                        (
+                            status === 'all' ||
+                            vehicle.status === status
+                        )
+
+                    );
+                }
+            );
+
+
+        renderVehicles(filtered);
+    }
+
+
+    /* =========================================================
+       RENDER VEHICLES
+    ========================================================= */
+
+    function renderVehicles(list) {
+
+        const tbody =
+            document.getElementById(
+                'vehiclesTable'
+            );
+
+
+        if (!list.length) {
+
+            tbody.innerHTML = `
+
+                <tr>
+
+                    <td colspan="10">
+
+                        <div class="empty">
+
+                            <i class="fas fa-route"></i>
+
+                            هنوز وسیله نقلیه‌ای ثبت نشده است.
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            return;
+        }
+
+
+        tbody.innerHTML =
+            list
+                .map(
+                    (vehicle, index) => {
+
+                        const type =
+                            vehicle.type ||
+                            'car';
+
+
+                        const model =
+                            vehicle.name ||
+                            vehicle.carModel ||
+                            '-';
+
+
+                        const driver =
+                            vehicle.driverName ||
+                            '-';
+
+
+                        const origin =
+                            vehicle.origin ||
+                            '-';
+
+
+                        const destination =
+                            vehicle.destination ||
+                            '-';
+
+
+                        const capacity =
+                            vehicle.capacity ??
+                            0;
+
+
+                        const price =
+                            Number(
+                                vehicle.economyPrice || 0
+                            ).toLocaleString(
+                                'fa-IR'
+                            );
+
+
+                        let typeText = 'خودرو';
+
+                        let typeClass =
+                            'vehicle-car';
+
+                        let icon =
+                            'fa-car';
+
+
+                        if (type === 'bus') {
+
+                            typeText =
+                                'اتوبوس';
+
+                            typeClass =
+                                'vehicle-bus';
+
+                            icon =
+                                'fa-bus';
+
+                        } else if (
+                            type === 'train'
+                        ) {
+
+                            typeText =
+                                'قطار';
+
+                            typeClass =
+                                'vehicle-train';
+
+                            icon =
+                                'fa-train';
+                        }
+
+
+                        const status =
+                            vehicle.status ||
+                            'draft';
+
+
+                        let statusText =
+                            'پیش‌نویس';
+
+                        let statusClass =
+                            'status-draft';
+
+
+                        if (
+                            status === 'published'
+                        ) {
+
+                            statusText =
+                                'منتشر شده';
+
+                            statusClass =
+                                'status-published';
+
+                        } else if (
+                            status === 'paused'
+                        ) {
+
+                            statusText =
+                                'توقف فروش';
+
+                            statusClass =
+                                'status-paused';
+                        }
+
+
+                        return `
+
+                            <tr>
+
+                                <td>
+                                    ${index + 1}
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="vehicle-badge ${typeClass}"
+                                    >
+
+                                        <i
+                                            class="fas ${icon}"
+                                        ></i>
+
+                                        ${typeText}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+                                    <strong>
+                                        ${escapeHtml(model)}
+                                    </strong>
+                                </td>
+
+
+                                <td>
+                                    ${escapeHtml(driver)}
+                                </td>
+
+
+                                <td>
+                                    ${escapeHtml(origin)}
+                                </td>
+
+
+                                <td>
+                                    ${escapeHtml(destination)}
+                                </td>
+
+
+                                <td>
+                                    ${formatNumber(capacity)}
+                                </td>
+
+
+                                <td>
+                                    ${formatNumber(price)}
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="status ${statusClass}"
+                                    >
+                                        ${statusText}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="actions">
+
+                                        <button
+                                            class="icon-btn edit"
+                                            title="ویرایش"
+                                            onclick="editVehicle('${vehicle.id}')"
+                                        >
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+
+
+                                        <button
+                                            class="icon-btn ${status === 'published' ? 'reject' : 'approve'}"
+                                            title="${
+                                                status === 'published'
+                                                    ? 'توقف فروش'
+                                                    : 'انتشار'
+                                            }"
+                                            onclick="toggleVehiclePublish(
+                                                '${vehicle.id}',
+                                                '${status}'
+                                            )"
+                                        >
+                                            <i
+                                                class="fas ${
+                                                    status === 'published'
+                                                        ? 'fa-pause'
+                                                        : 'fa-play'
+                                                }"
+                                            ></i>
+                                        </button>
+
+
+                                        <button
+                                            class="icon-btn delete"
+                                            title="حذف"
+                                            onclick="deleteVehicle('${vehicle.id}')"
+                                        >
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        `;
+                    }
+                )
+                .join('');
+    }
+
+
+    /* =========================================================
+       EDIT VEHICLE
+    ========================================================= */
+
+    function editVehicle(id) {
+
+        const vehicle =
+            vehicles.find(
+                item => item.id === id
+            );
+
+
+        if (!vehicle) {
+
+            showToast(
+                'وسیله نقلیه پیدا نشد.',
+                'error'
+            );
+
+            return;
+        }
+
+
+        editingVehicleId =
+            vehicle.id;
+
+
+        document.getElementById(
+            'editMode'
+        ).style.display = 'inline';
+
+
+        const type =
+            vehicle.type ||
+            'car';
+
+
+        selectVehicleType(type);
+
+
+        if (type === 'car') {
+
+            document.getElementById(
+                'carId'
+            ).value =
+                vehicle.id || '';
+
+
+            document.getElementById(
+                'carModel'
+            ).value =
+                vehicle.carModel ||
+                vehicle.name ||
+                '';
+
+
+            document.getElementById(
+                'carYear'
+            ).value =
+                vehicle.modelYear ||
+                '';
+
+
+            document.getElementById(
+                'carPlate'
+            ).value =
+                vehicle.plateNumber ||
+                '';
+
+
+            document.getElementById(
+                'carDriver'
+            ).value =
+                vehicle.driverName ||
+                '';
+
+
+            document.getElementById(
+                'carOrigin'
+            ).value =
+                vehicle.origin ||
+                '';
+
+
+            document.getElementById(
+                'carDestination'
+            ).value =
+                vehicle.destination ||
+                '';
+
+
+            document.getElementById(
+                'carCapacity'
+            ).value =
+                vehicle.capacity ||
+                4;
+
+
+            document.getElementById(
+                'carSeats'
+            ).value =
+                vehicle.availableSeats ??
+                vehicle.capacity ??
+                4;
+
+
+            document.getElementById(
+                'carServiceType'
+            ).value =
+                vehicle.serviceType ||
+                'city';
+
+
+            document.getElementById(
+                'carRentType'
+            ).value =
+                vehicle.rentType ||
+                'passenger';
+
+
+            document.getElementById(
+                'carPrice'
+            ).value =
+                vehicle.economyPrice ||
+                0;
+
+
+            document.getElementById(
+                'carStatus'
+            ).value =
+                vehicle.status ||
+                'draft';
+
+
+            document.getElementById(
+                'carNotes'
+            ).value =
+                vehicle.notes ||
+                '';
+        }
+
+
+        if (type === 'bus') {
+
+            document.getElementById(
+                'busId'
+            ).value =
+                vehicle.id || '';
+
+
+            document.getElementById(
+                'busModel'
+            ).value =
+                vehicle.carModel ||
+                vehicle.name ||
+                '';
+
+
+            document.getElementById(
+                'busYear'
+            ).value =
+                vehicle.modelYear ||
+                '';
+
+
+            document.getElementById(
+                'busPlate'
+            ).value =
+                vehicle.plateNumber ||
+                '';
+
+
+            document.getElementById(
+                'busDriver'
+            ).value =
+                vehicle.driverName ||
+                '';
+
+
+            document.getElementById(
+                'busOrigin'
+            ).value =
+                vehicle.origin ||
+                '';
+
+
+            document.getElementById(
+                'busDestination'
+            ).value =
+                vehicle.destination ||
+                '';
+
+
+            document.getElementById(
+                'busCapacity'
+            ).value =
+                vehicle.capacity ||
+                44;
+
+
+            document.getElementById(
+                'busSeats'
+            ).value =
+                vehicle.availableSeats ??
+                vehicle.capacity ??
+                44;
+
+
+            document.getElementById(
+                'busServiceType'
+            ).value =
+                vehicle.serviceType ||
+                'intercity';
+
+
+            document.getElementById(
+                'busRentType'
+            ).value =
+                vehicle.rentType ||
+                'passenger';
+
+
+            document.getElementById(
+                'busPrice'
+            ).value =
+                vehicle.economyPrice ||
+                0;
+
+
+            document.getElementById(
+                'busStatus'
+            ).value =
+                vehicle.status ||
+                'draft';
+
+
+            document.getElementById(
+                'busNotes'
+            ).value =
+                vehicle.notes ||
+                '';
+        }
+
+
+        if (type === 'train') {
+
+            document.getElementById(
+                'trainId'
+            ).value =
+                vehicle.id || '';
+
+
+            document.getElementById(
+                'trainModel'
+            ).value =
+                vehicle.carModel ||
+                vehicle.name ||
+                '';
+
+
+            document.getElementById(
+                'trainYear'
+            ).value =
+                vehicle.modelYear ||
+                '';
+
+
+            document.getElementById(
+                'trainOrigin'
+            ).value =
+                vehicle.origin ||
+                '';
+
+
+            document.getElementById(
+                'trainDestination'
+            ).value =
+                vehicle.destination ||
+                '';
+
+
+            document.getElementById(
+                'trainCapacity'
+            ).value =
+                vehicle.capacity ||
+                300;
+
+
+            document.getElementById(
+                'trainSeats'
+            ).value =
+                vehicle.availableSeats ??
+                vehicle.capacity ??
+                300;
+
+
+            document.getElementById(
+                'trainServiceType'
+            ).value =
+                vehicle.serviceType ||
+                'intercity';
+
+
+            document.getElementById(
+                'trainRentType'
+            ).value =
+                vehicle.rentType ||
+                'passenger';
+
+
+            document.getElementById(
+                'trainPrice'
+            ).value =
+                vehicle.economyPrice ||
+                0;
+
+
+            document.getElementById(
+                'trainNotes'
+            ).value =
+                vehicle.notes ||
+                '';
+        }
+
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+
+
+    /* =========================================================
+       DELETE VEHICLE
+    ========================================================= */
+
+    function deleteVehicle(id) {
+
+        const vehicle =
+            vehicles.find(
+                item => item.id === id
+            );
+
+
+        const name =
+            vehicle?.name ||
+            vehicle?.carModel ||
+            'این وسیله';
+
+
+        showConfirm(
+            'حذف وسیله نقلیه',
+            `آیا از حذف ${name} مطمئن هستید؟`,
+            async () => {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `${API_BASE}/admin/transports/${id}`,
+                            {
+                                method: 'DELETE',
+                                headers: headers()
+                            }
+                        );
+
+
+                    const result =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            result.message ||
+                            'خطا در حذف وسیله نقلیه'
+                        );
+                    }
+
+
+                    showToast(
+                        'وسیله نقلیه حذف شد.'
+                    );
+
+
+                    await loadVehicles();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showToast(
+                        error.message ||
+                        'خطا در حذف وسیله نقلیه.',
+                        'error'
+                    );
+                }
+            }
+        );
+    }
+
+
+    /* =========================================================
+       PUBLISH / PAUSE
+    ========================================================= */
+
+    function toggleVehiclePublish(
+        id,
+        currentStatus
+    ) {
+
+        const newStatus =
+            currentStatus === 'published'
+                ? 'paused'
+                : 'published';
+
+
+        const title =
+            newStatus === 'published'
+                ? 'انتشار وسیله'
+                : 'توقف فروش';
+
+
+        showConfirm(
+            title,
+            `آیا می‌خواهید وضعیت وسیله به «${title}» تغییر کند؟`,
+            async () => {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `${API_BASE}/admin/transports/${id}`,
+                            {
+                                method: 'PUT',
+                                headers: headers(true),
+                                body: JSON.stringify({
+
+                                    status:
+                                        newStatus,
+
+                                    isPublished:
+                                        newStatus ===
+                                        'published'
+
+                                })
+                            }
+                        );
+
+
+                    const result =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            result.message ||
+                            'خطا در تغییر وضعیت'
+                        );
+                    }
+
+
+                    showToast(
+                        'وضعیت وسیله تغییر کرد.'
+                    );
+
+
+                    await loadVehicles();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showToast(
+                        error.message ||
+                        'خطا در تغییر وضعیت.',
+                        'error'
+                    );
+                }
+            }
+        );
+    }
+
+
+    /* =========================================================
+       RESET FORMS
+    ========================================================= */
+
+    function resetForms() {
+
+        editingVehicleId = null;
+
+
+        document.getElementById(
+            'editMode'
+        ).style.display = 'none';
+
+
+        document.getElementById(
+            'carForm'
+        ).reset();
+
+
+        document.getElementById(
+            'busForm'
+        ).reset();
+
+
+        document.getElementById(
+            'trainForm'
+        ).reset();
+
+
+        document.getElementById(
+            'carCapacity'
+        ).value = 4;
+
+
+        document.getElementById(
+            'carSeats'
+        ).value = 4;
+
+
+        document.getElementById(
+            'busCapacity'
+        ).value = 44;
+
+
+        document.getElementById(
+            'busSeats'
+        ).value = 44;
+
+
+        document.getElementById(
+            'trainCapacity'
+        ).value = 300;
+
+
+        document.getElementById(
+            'trainSeats'
+        ).value = 300;
+
+
+        document.getElementById(
+            'carStatus'
+        ).value = 'published';
+
+
+        document.getElementById(
+            'busStatus'
+        ).value = 'published';
+
+
+        selectVehicleType('car');
+    }
+
+
+    /* =========================================================
+       LOAD DRIVERS
+    ========================================================= */
+
+    async function loadDrivers() {
+
+        try {
+
+            const response =
+                await fetch(
+                    `${API_BASE}/admin/drivers`,
+                    {
+                        headers: headers()
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    'خطا در دریافت رانندگان'
+                );
+            }
+
+
+            const data =
+                await response.json();
+
+
+            drivers =
+                Array.isArray(data)
+                    ? data
+                    : [];
+
+
+            updateDriverStats();
+
+            renderDrivers(drivers);
+
+        } catch (error) {
+
+            console.error(
+                'loadDrivers:',
+                error
+            );
+
+
+            drivers = [];
+
+            updateDriverStats();
+
+            renderDrivers([]);
+
+            showToast(
+                error.message ||
+                'خطا در دریافت درخواست‌های رانندگان.',
+                'error'
+            );
+        }
+    }
+
+
+    /* =========================================================
+       FILTER DRIVERS
+    ========================================================= */
+
+    function filterDrivers() {
+
+        const search =
+            document
+                .getElementById('driverSearch')
+                .value
+                .trim()
+                .toLowerCase();
+
+
+        const status =
+            document
+                .getElementById('driverStatusFilter')
+                .value;
+
+
+        const filtered =
+            drivers.filter(
+                driver => {
+
+                    const text = [
+
+                        driver.fullName,
+
+                        driver.phone,
+
+                        driver.carModel,
+
+                        driver.plateNumber
+
+                    ]
+                        .filter(Boolean)
+                        .join(' ')
+                        .toLowerCase();
+
+
+                    return (
+
+                        (
+                            !search ||
+                            text.includes(search)
+                        )
+
+                        &&
+
+                        (
+                            status === 'all' ||
+                            driver.status === status
+                        )
+
+                    );
+                }
+            );
+
+
+        renderDrivers(filtered);
+    }
+
+
+    /* =========================================================
+       RENDER DRIVERS
+    ========================================================= */
+
+    function renderDrivers(list) {
+
+        const tbody =
+            document.getElementById(
+                'driversTable'
+            );
+
+
+        if (!list.length) {
+
+            tbody.innerHTML = `
+
+                <tr>
+
+                    <td colspan="10">
+
+                        <div class="empty">
+
+                            <i class="fas fa-users"></i>
+
+                            هیچ راننده‌ای با این فیلتر پیدا نشد.
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+            return;
+        }
+
+
+        tbody.innerHTML =
+            list
+                .map(
+                    (driver, index) => {
+
+                        const status =
+                            driver.status ||
+                            'pending';
+
+
+                        const currentStatus =
+                            driver.currentStatus ||
+                            'waiting';
+
+
+                        let statusText =
+                            'در انتظار';
+
+
+                        let statusClass =
+                            'status-pending';
+
+
+                        if (
+                            status ===
+                            'approved'
+                        ) {
+
+                            statusText =
+                                'تأیید شده';
+
+                            statusClass =
+                                'status-approved';
+
+                        } else if (
+                            status ===
+                            'rejected'
+                        ) {
+
+                            statusText =
+                                'رد شده';
+
+                            statusClass =
+                                'status-rejected';
+                        }
+
+
+                        let serviceStatus =
+                            'منتظر خدمت';
+
+
+                        if (
+                            currentStatus ===
+                            'on-service'
+                        ) {
+
+                            serviceStatus =
+                                'در خدمت';
+
+                        } else if (
+                            currentStatus ===
+                            'off'
+                        ) {
+
+                            serviceStatus =
+                                'خارج از سرویس';
+                        }
+
+
+                        return `
+
+                            <tr>
+
+                                <td>
+                                    ${index + 1}
+                                </td>
+
+
+                                <td>
+                                    <strong>
+                                        ${escapeHtml(
+                                            driver.fullName ||
+                                            '-'
+                                        )}
+                                    </strong>
+                                </td>
+
+
+                                <td>
+                                    ${escapeHtml(
+                                        driver.phone ||
+                                        '-'
+                                    )}
+                                </td>
+
+
+                                <td>
+                                    ${escapeHtml(
+                                        driver.carModel ||
+                                        '-'
+                                    )}
+                                </td>
+
+
+                                <td>
+                                    ${escapeHtml(
+                                        driver.carYear ||
+                                        '-'
+                                    )}
+                                </td>
+
+
+                                <td>
+                                    ${escapeHtml(
+                                        driver.plateNumber ||
+                                        '-'
+                                    )}
+                                </td>
+
+
+                                <td>
+                                    ${getServiceLabel(
+                                        driver.serviceType
+                                    )}
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="status ${statusClass}"
+                                    >
+                                        ${statusText}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span
+                                        class="status status-draft"
+                                    >
+                                        ${serviceStatus}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="actions">
+
+                                        ${
+                                            status !==
+                                            'approved'
+
+                                                ?
+
+                                            `
+                                            <button
+                                                class="icon-btn approve"
+                                                title="تأیید"
+                                                onclick="
+                                                    changeDriverStatus(
+                                                        '${driver.id}',
+                                                        'approve'
+                                                    )
+                                                "
+                                            >
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            `
+
+                                                :
+
+                                            ''
+                                        }
+
+
+                                        ${
+                                            status !==
+                                            'rejected'
+
+                                                ?
+
+                                            `
+                                            <button
+                                                class="icon-btn reject"
+                                                title="رد"
+                                                onclick="
+                                                    changeDriverStatus(
+                                                        '${driver.id}',
+                                                        'reject'
+                                                    )
+                                                "
+                                            >
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                            `
+
+                                                :
+
+                                            ''
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        `;
+                    }
+                )
+                .join('');
+    }
+
+
+    /* =========================================================
+       CHANGE DRIVER STATUS
+    ========================================================= */
+
+    function changeDriverStatus(
+        id,
+        action
+    ) {
+
+        const isApprove =
+            action === 'approve';
+
+
+        showConfirm(
+            isApprove
+                ? 'تأیید راننده'
+                : 'رد راننده',
+
+            isApprove
+                ? 'آیا این راننده را تأیید می‌کنید؟'
+                : 'آیا این راننده را رد می‌کنید؟',
+
+            async () => {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `${API_BASE}/admin/drivers/${id}/${action}`,
+                            {
+                                method: 'PUT',
+                                headers: headers()
+                            }
+                        );
+
+
+                    const result =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            result.message ||
+                            'خطا در تغییر وضعیت راننده'
+                        );
+                    }
+
+
+                    showToast(
+                        isApprove
+                            ? 'راننده تأیید شد و در جدول باقی ماند.'
+                            : 'راننده رد شد و در جدول باقی ماند.'
+                    );
+
+
+                    await loadDrivers();
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showToast(
+                        error.message ||
+                        'خطا در تغییر وضعیت راننده.',
+                        'error'
+                    );
+                }
+            }
+        );
+    }
+
+
+    /* =========================================================
+       SERVICE LABEL
+    ========================================================= */
+
+    function getServiceLabel(type) {
+
+        const labels = {
+
+            city:
+                'شهری',
+
+            intercity:
+                'بین‌شهری',
+
+            both:
+                'شهری و بین‌شهری'
+
+        };
+
+
+        return labels[type] || '-';
+    }
+
+
+    /* =========================================================
+       STATS
+    ========================================================= */
+
+    function updateVehicleStats() {
+
+        const cars =
+            vehicles.filter(
+                item =>
+                    item.type ===
+                    'car'
+            );
+
+
+        const buses =
+            vehicles.filter(
+                item =>
+                    item.type ===
+                    'bus'
+            );
+
+
+        const trains =
+            vehicles.filter(
+                item =>
+                    item.type ===
+                    'train'
+            );
+
+
+        document.getElementById(
+            'carCount'
+        ).textContent =
+            cars.length;
+
+
+        document.getElementById(
+            'busCount'
+        ).textContent =
+            buses.length;
+
+
+        document.getElementById(
+            'trainCount'
+        ).textContent =
+            trains.length;
+    }
+
+
+    function updateDriverStats() {
+
+        const pending =
+            drivers.filter(
+                driver =>
+                    driver.status ===
+                    'pending'
+            );
+
+
+        const approved =
+            drivers.filter(
+                driver =>
+                    driver.status ===
+                    'approved'
+            );
+
+
+        document.getElementById(
+            'driverPendingCount'
+        ).textContent =
+            pending.length;
+
+
+        document.getElementById(
+            'driverApprovedCount'
+        ).textContent =
+            approved.length;
+    }
+
+
+    /* =========================================================
+       LOAD ALL
+    ========================================================= */
+
+    async function loadAll() {
+
+        await Promise.all([
+
+            loadVehicles(),
+
+            loadDrivers()
+
+        ]);
+    }
+
+
+    /* =========================================================
+       HELPERS
+    ========================================================= */
+
+    function formatNumber(value) {
+
+        return Number(
+            value || 0
+        ).toLocaleString(
+            'fa-IR'
+        );
+    }
+
+
+    function escapeHtml(value) {
+
+        if (
+            value === null ||
+            value === undefined
+        ) {
+
+            return '';
+        }
+
+
+        return String(value)
+
+            .replace(
+                /&/g,
+                '&amp;'
+            )
+
+            .replace(
+                /</g,
+                '&lt;'
+            )
+
+            .replace(
+                />/g,
+                '&gt;'
+            )
+
+            .replace(
+                /"/g,
+                '&quot;'
+            )
+
+            .replace(
+                /'/g,
+                '&#039;'
+            );
+    }
+
+
+    /* =========================================================
+       INITIAL
+    ========================================================= */
+
+    document.addEventListener(
+        'DOMContentLoaded',
+        async () => {
+
+            if (!token) {
+
+                showToast(
+                    'توکن ورود پیدا نشد. دوباره وارد شوید.',
+                    'error'
+                );
+
+                return;
+            }
+
+
+            await loadAll();
+
+        }
+    );
+
+
+</script>
+
+</body>
+</html>

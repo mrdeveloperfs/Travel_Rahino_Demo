@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت هتل‌ها</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 1.5rem; font-family: 'Vazirmatn', sans-serif; background: #f0f2f5; }
+        .card { background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; margin-bottom: 1.5rem; }
+        .full-width { grid-column: 1 / -1; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group label { font-weight: 600; color: #495057; font-size: 0.9rem; }
+        .form-group input, .form-group select, .form-group textarea { 
+            padding: 0.75rem; border: 1px solid #ced4da; border-radius: 8px; font-size: 0.95rem; background: #fafafa; width: 100%; 
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #3b82f6; outline: none; }
+        .btn-primary { 
+            width: 100%; padding: 0.8rem; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: 0.3s; 
+        }
+        .btn-primary:hover { background: #2563eb; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.8rem; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+        th { background: #f8f9fa; font-weight: 600; color: #495057; }
+        tr:hover { background-color: #f8f9fa; }
+        .btn-action { border: none; padding: 0.4rem 0.6rem; border-radius: 4px; cursor: pointer; margin: 0 2px; transition: 0.2s; }
+        .btn-edit { background: #f59e0b; color: #fff; }
+        .btn-delete { background: #ef4444; color: #fff; }
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
+        .status-active { background: #bbf7d0; color: #14532d; }
+        .status-inactive { background: #fecaca; color: #7f1d1d; }
+        
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            padding: 0.8rem 1.5rem; border-radius: 10px; color: #fff; font-weight: 600;
+            z-index: 2000; display: none;
+        }
+        .toast.show { display: block; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+        
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: #fff; border-radius: 16px; padding: 2rem; max-width: 400px; width: 90%;
+            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        .modal-actions { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+        .btn-confirm { background: #ef4444; color: #fff; border: none; padding: 0.5rem 1.2rem; border-radius: 8px; cursor: pointer; font-family: 'Vazirmatn', sans-serif; }
+        .btn-cancel { background: #e2e8f0; color: #475569; border: none; padding: 0.5rem 1.2rem; border-radius: 8px; cursor: pointer; font-family: 'Vazirmatn', sans-serif; }
+        
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3 style="margin-bottom: 1.5rem; color: #1a1a2e;"><i class="fas fa-hotel" style="color: #3b82f6;"></i> <span id="formTitle">افزودن هتل جدید</span></h3>
+        <form id="hotelForm">
+            <input type="hidden" id="hotelId" value="">
+            <div class="form-grid">
+                <div class="form-group"><label>نام هتل</label><input type="text" id="hotelName" required></div>
+                <div class="form-group"><label>شهر</label><input type="text" id="hotelCity" required></div>
+                <div class="form-group"><label>قیمت هر شب ($)</label><input type="number" id="hotelPrice" required></div>
+                <div class="form-group"><label>ستاره</label>
+                    <select id="hotelStars"><option value="1">۱</option><option value="2">۲</option><option value="3" selected>۳</option><option value="4">۴</option><option value="5">۵</option></select>
+                </div>
+                <div class="form-group"><label>امکانات</label>
+                    <select id="hotelAmenities" multiple style="height: 80px;">
+                        <option value="wifi">اینترنت رایگان</option>
+                        <option value="pool">استخر</option>
+                        <option value="breakfast">صبحانه</option>
+                        <option value="parking">پارکینگ</option>
+                        <option value="gym">باشگاه</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>وضعیت</label>
+                    <select id="hotelStatus"><option value="active">فعال</option><option value="inactive">غیرفعال</option></select>
+                </div>
+                <div class="form-group full-width"><label>توضیحات</label><textarea id="hotelDescription" rows="3"></textarea></div>
+            </div>
+            <button type="submit" class="btn-primary" id="submitBtn">ثبت هتل</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 1rem; color: #1a1a2e;"><i class="fas fa-list" style="color: #f59e0b;"></i> لیست هتل‌ها</h3>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>#</th><th>نام</th><th>شهر</th><th>قیمت</th><th>ستاره</th><th>امکانات</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                <tbody id="hotelsTableBody"><tr><td colspan="8" style="text-align:center; color:#888;">در حال بارگذاری...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- مودال حذف -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content">
+            <h4>حذف هتل</h4>
+            <p id="deleteMessage">آیا از حذف این هتل اطمینان دارید؟</p>
+            <div class="modal-actions">
+                <button class="btn-confirm" onclick="confirmDelete()">حذف</button>
+                <button class="btn-cancel" onclick="closeDeleteModal()">انصراف</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+        let hotelsData = [];
+        let editHotelId = null;
+        let deleteHotelId = null;
+
+        function showToast(message, type = 'success') {
+            const el = document.getElementById('toast');
+            el.textContent = message;
+            el.className = `toast ${type} show`;
+            setTimeout(() => el.classList.remove('show'), 3000);
+        }
+
+        function normalizeAmenities(amenities) {
+            if (Array.isArray(amenities)) return amenities;
+            if (typeof amenities === 'string') {
+                try {
+                    const parsed = JSON.parse(amenities);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch {
+                    return amenities ? amenities.split(',').map(x => x.trim()).filter(Boolean) : [];
+                }
+            }
+            return [];
+        }
+
+        async function parseApiResponse(response) {
+            const contentType = response.headers.get('content-type') || '';
+            const data = contentType.includes('application/json') ? await response.json() : { message: await response.text() };
+            if (!response.ok) throw new Error(data.message || `خطای سرور (${response.status})`);
+            return data;
+        }
+
+        async function loadHotels() {
+            const tbody = document.getElementById('hotelsTableBody');
+            if (!token) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#ef4444;">نشست کاربر پیدا نشد. لطفاً دوباره وارد شوید.</td></tr>';
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE}/admin/hotels`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await parseApiResponse(res);
+                hotelsData = (Array.isArray(data) ? data : []).map(h => ({ ...h, amenities: normalizeAmenities(h.amenities) }));
+                renderHotels();
+            } catch (error) {
+                console.error('loadHotels error:', error);
+                hotelsData = [];
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#ef4444;">${error.message || 'خطا در دریافت هتل‌ها'}</td></tr>`;
+            }
+        }
+
+        function renderHotels() {
+            const tbody = document.getElementById('hotelsTableBody');
+            if (!hotelsData.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#888;">هیچ هتلی یافت نشد.</td></tr>';
+                return;
+            }
+            const labels = { wifi: '📶', pool: '🏊', breakfast: '🍳', parking: '🅿️', gym: '💪' };
+            tbody.innerHTML = hotelsData.map((h, i) => {
+                const amenities = normalizeAmenities(h.amenities);
+                const display = amenities.map(a => labels[a] || a).join(' ');
+                return `<tr>
+                    <td>${i + 1}</td><td><strong>${escapeHtml(h.name || '')}</strong></td><td>${escapeHtml(h.city || '')}</td>
+                    <td><strong style="color:#059669;">$${h.price ?? 0}</strong></td><td>${'⭐'.repeat(Number(h.stars) || 3)}</td>
+                    <td>${display || '-'}</td>
+                    <td><span class="status-badge status-${h.status === 'inactive' ? 'inactive' : 'active'}">${h.status === 'active' ? 'فعال' : 'غیرفعال'}</span></td>
+                    <td><button class="btn-action btn-edit" onclick="editHotel('${h.id}')" title="ویرایش"><i class="fas fa-edit"></i></button>
+                    <button class="btn-action btn-delete" onclick="openDeleteModal('${h.id}')" title="حذف"><i class="fas fa-trash"></i></button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function escapeHtml(value) {
+            return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
+        }
+
+        function resetHotelForm() {
+            document.getElementById('hotelForm').reset();
+            editHotelId = null;
+            document.getElementById('hotelId').value = '';
+            document.getElementById('formTitle').textContent = 'افزودن هتل جدید';
+            document.getElementById('submitBtn').textContent = 'ثبت هتل';
+        }
+
+        document.getElementById('hotelForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            if (!token) { showToast('نشست کاربر پیدا نشد. لطفاً دوباره وارد شوید.', 'error'); return; }
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            const hotelData = {
+                name: document.getElementById('hotelName').value.trim(),
+                city: document.getElementById('hotelCity').value.trim(),
+                price: parseFloat(document.getElementById('hotelPrice').value),
+                stars: parseInt(document.getElementById('hotelStars').value, 10),
+                amenities: Array.from(document.getElementById('hotelAmenities').selectedOptions).map(o => o.value),
+                status: document.getElementById('hotelStatus').value,
+                description: document.getElementById('hotelDescription').value.trim()
+            };
+            try {
+                const isEdit = Boolean(editHotelId);
+                const method = isEdit ? 'PUT' : 'POST';
+                const url = isEdit ? `${API_BASE}/admin/hotels/${encodeURIComponent(editHotelId)}` : `${API_BASE}/admin/hotels`;
+                const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify(hotelData) });
+                await parseApiResponse(res);
+                showToast(isEdit ? '✅ هتل با موفقیت ویرایش شد.' : '✅ هتل با موفقیت در پایگاه داده ثبت شد.');
+                resetHotelForm();
+                await loadHotels();
+            } catch (error) {
+                console.error('save hotel error:', error);
+                showToast(`❌ ${error.message || 'ثبت هتل انجام نشد.'}`, 'error');
+            } finally { submitBtn.disabled = false; }
+        });
+
+        function editHotel(id) {
+            const hotel = hotelsData.find(h => h.id === id);
+            if (!hotel) return;
+            editHotelId = id;
+            document.getElementById('hotelId').value = id;
+            document.getElementById('hotelName').value = hotel.name || '';
+            document.getElementById('hotelCity').value = hotel.city || '';
+            document.getElementById('hotelPrice').value = hotel.price ?? '';
+            document.getElementById('hotelStars').value = hotel.stars || 3;
+            document.getElementById('hotelStatus').value = hotel.status || 'active';
+            document.getElementById('hotelDescription').value = hotel.description || '';
+            const amenities = normalizeAmenities(hotel.amenities);
+            Array.from(document.getElementById('hotelAmenities').options).forEach(opt => { opt.selected = amenities.includes(opt.value); });
+            document.getElementById('formTitle').textContent = 'ویرایش هتل';
+            document.getElementById('submitBtn').textContent = 'به‌روزرسانی هتل';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openDeleteModal(id) {
+            deleteHotelId = id;
+            const hotel = hotelsData.find(h => h.id === id);
+            if (!hotel) return;
+            document.getElementById('deleteMessage').textContent = `آیا از حذف هتل "${hotel.name}" اطمینان دارید؟`;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+        function closeDeleteModal() { document.getElementById('deleteModal').classList.remove('active'); deleteHotelId = null; }
+
+        async function confirmDelete() {
+            if (!deleteHotelId || !token) return;
+            try {
+                const res = await fetch(`${API_BASE}/admin/hotels/${encodeURIComponent(deleteHotelId)}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+                await parseApiResponse(res);
+                showToast('✅ هتل از پایگاه داده حذف شد.');
+                closeDeleteModal();
+                await loadHotels();
+            } catch (error) {
+                console.error('delete hotel error:', error);
+                showToast(`❌ ${error.message || 'حذف هتل انجام نشد.'}`, 'error');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadHotels);
+    </script>
+</body>
+</html>
