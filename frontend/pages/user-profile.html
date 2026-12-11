@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروفایل کاربری</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 1.5rem; font-family: 'Vazirmatn', sans-serif; background: transparent; }
+        .card { background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #495057; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #ced4da; border-radius: 8px; font-size: 0.95rem; }
+        .btn-primary { background: #3b82f6; color: #fff; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3>ویرایش اطلاعات حساب</h3>
+        <form id="profileForm">
+            <div class="form-group"><label>نام و نام خانوادگی</label><input type="text" id="pFullName" required></div>
+            <div class="form-group"><label>شماره تماس</label><input type="text" id="pPhone"></div>
+            <div class="form-group"><label>عکس پروفایل</label><input type="file" id="pAvatar" accept="image/jpeg,image/png,image/webp,image/gif"><img id="pAvatarPreview" style="display:none;width:120px;height:120px;object-fit:cover;border-radius:50%;margin-top:10px;"></div>
+            <div class="form-group"><label>ایمیل (غیرقابل تغییر)</label><input type="text" id="pEmail" disabled></div>
+            <button type="submit" class="btn-primary">ذخیره تغییرات</button>
+        </form>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        const backendBaseUrl = API_BASE.replace(/\/api\/?$/, '');
+        if (user) {
+            document.getElementById('pFullName').value = user.fullName || '';
+            document.getElementById('pPhone').value = user.phone || '';
+            document.getElementById('pEmail').value = user.email || '';
+            if (user.avatar && user.avatar !== 'default-avatar.png') {
+                const src = user.avatar.startsWith('http') ? user.avatar : `${backendBaseUrl}${user.avatar.startsWith('/') ? '' : '/'}${user.avatar}`;
+                document.getElementById('pAvatarPreview').src = src;
+                document.getElementById('pAvatarPreview').style.display = 'block';
+            }
+        }
+        document.getElementById('pAvatar').addEventListener('change', function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+                this.value = ''; alert('تصویر نامعتبر است یا حجم آن بیش از ۵ مگابایت است.'); return;
+            }
+            const preview = document.getElementById('pAvatarPreview');
+            preview.src = URL.createObjectURL(file); preview.style.display = 'block';
+        });
+        document.getElementById('profileForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const data = new FormData();
+            data.append('fullName', document.getElementById('pFullName').value);
+            data.append('phone', document.getElementById('pPhone').value);
+            const photo = document.getElementById('pAvatar').files[0];
+            if (photo) data.append('avatar', photo);
+            try {
+                const response = await fetch(`${API_BASE}/user/profile`, { method: 'PUT', headers: { Authorization: `Bearer ${token}` }, body: data });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.message || 'ذخیره تغییرات ناموفق بود');
+                const updatedUser = { ...user, ...result };
+                localStorage.setItem('user', JSON.stringify(updatedUser));
+                // اگر این صفحه داخل پنل ادمین باز شده باشد، عکس و نام هدر را تازه کن.
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage({ type: 'travela-profile-updated', user: updatedUser }, window.location.origin);
+                }
+                alert('تغییرات پروفایل ذخیره شد.');
+            } catch (error) { alert(error.message || 'خطا در ارتباط با سرور'); }
+        };
+    </script>
+</body>
+</html>

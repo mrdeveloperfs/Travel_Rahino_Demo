@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت محتوای سایت</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --content-color: #7c3aed; --bg: #f0f2f5; --card: #fff; --text: #1a1a2e;
+            --shadow: 0 4px 6px rgba(0,0,0,0.05); --radius: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Vazirmatn', sans-serif; background: var(--bg); padding: 1.5rem; color: var(--text); }
+
+        .page-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+        }
+        .page-header h2 { font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+
+        .btn {
+            padding: 0.6rem 1.2rem; border: none; border-radius: 10px; cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif; font-size: 0.9rem; font-weight: 600;
+            transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-content { background: var(--content-color); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: transparent; border: 2px solid #e2e8f0; color: #64748b; }
+        .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 6px; }
+
+        /* تب‌ها */
+        .tabs-container { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+        .tabs-nav {
+            display: flex; flex-wrap: wrap; background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0; overflow-x: auto;
+        }
+        .tab-btn {
+            padding: 0.8rem 1.3rem; border: none; background: transparent; cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif; font-size: 0.85rem; font-weight: 600;
+            color: #64748b; white-space: nowrap; transition: all 0.3s;
+            border-bottom: 2px solid transparent; margin-bottom: -2px;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .tab-btn:hover { color: var(--content-color); background: rgba(124,58,237,0.05); }
+        .tab-btn.active { color: var(--content-color); border-bottom-color: var(--content-color); }
+        .tab-btn i { font-size: 0.95rem; }
+
+        .tab-content { display: none; padding: 1.5rem; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* فرم‌ها */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-grid.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { font-weight: 600; font-size: 0.85rem; color: #495057; }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 0.6rem 0.8rem; border: 1px solid #ced4da; border-radius: 8px;
+            font-family: 'Vazirmatn', sans-serif; font-size: 0.9rem; background: #fafafa; transition: all 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--content-color); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); background: #fff;
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+
+        /* کارت آیتم */
+        .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .item-card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;
+            transition: all 0.3s; position: relative;
+        }
+        .item-card:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.1); transform: translateY(-3px); }
+        .item-card img { width: 100%; height: 160px; object-fit: cover; }
+        .item-card .item-body { padding: 1rem; }
+        .item-card .item-body h5 { font-size: 0.95rem; margin-bottom: 0.3rem; }
+        .item-card .item-body p { font-size: 0.8rem; color: #6c757d; margin: 0; }
+        .item-card .item-actions {
+            display: flex; gap: 0.3rem; padding: 0.75rem 1rem;
+            border-top: 1px solid #f1f5f9; justify-content: flex-end;
+        }
+        .item-card .order-badge {
+            position: absolute; top: 8px; right: 8px;
+            background: rgba(0,0,0,0.7); color: #fff; padding: 0.2rem 0.6rem;
+            border-radius: 10px; font-size: 0.75rem;
+        }
+        .item-card .status-dot {
+            position: absolute; top: 8px; left: 8px;
+            width: 12px; height: 12px; border-radius: 50%;
+        }
+        .status-active { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.5); }
+        .status-inactive { background: #94a3b8; }
+
+        /* جدول */
+        .table-container { overflow-x: auto; margin-top: 1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            background: #f8fafc; padding: 0.7rem; text-align: right; font-weight: 600;
+            font-size: 0.85rem; color: #64748b; border-bottom: 2px solid #e2e8f0;
+        }
+        tbody td { padding: 0.7rem; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        tbody tr:hover { background: #f8fafc; }
+
+        .image-preview {
+            width: 60px; height: 40px; object-fit: cover; border-radius: 6px;
+        }
+
+        .toggle-switch {
+            position: relative; display: inline-block; width: 44px; height: 24px;
+        }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: 0.4s; border-radius: 24px;
+        }
+        .toggle-slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px;
+            left: 3px; bottom: 3px; background-color: white; transition: 0.4s; border-radius: 50%;
+        }
+        input:checked + .toggle-slider { background-color: var(--success); }
+        input:checked + .toggle-slider:before { transform: translateX(20px); }
+
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            padding: 0.8rem 1.5rem; border-radius: 10px; color: #fff; font-weight: 600;
+            z-index: 2000; display: none;
+        }
+        .toast.show { display: block; }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        @media (max-width: 768px) {
+            .form-grid, .form-grid.col-3 { grid-template-columns: 1fr; }
+            .items-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h2><i class="fas fa-pencil-alt" style="color: var(--content-color);"></i> مدیریت محتوای سایت</h2>
+    <button class="btn btn-outline btn-sm" onclick="loadAllData()"><i class="fas fa-sync-alt"></i> بروزرسانی</button>
+</div>
+
+<!-- ============ تب‌ها ============ -->
+<div class="tabs-container">
+    <div class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab('slider')"><i class="fas fa-images"></i> اسلایدر</button>
+        <button class="tab-btn" onclick="switchTab('destinations')"><i class="fas fa-map-marker-alt"></i> مقاصد</button>
+        <button class="tab-btn" onclick="switchTab('services')"><i class="fas fa-concierge-bell"></i> خدمات</button>
+        <button class="tab-btn" onclick="switchTab('testimonials')"><i class="fas fa-comment-dots"></i> نظرات</button>
+        <button class="tab-btn" onclick="switchTab('guides')"><i class="fas fa-user-tie"></i> تورلیدرها</button>
+        <button class="tab-btn" onclick="switchTab('settings')"><i class="fas fa-cog"></i> تنظیمات</button>
+    </div>
+
+    <!-- ============ تب اسلایدر ============ -->
+    <div class="tab-content active" id="tab-slider">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h4><i class="fas fa-images" style="color:var(--content-color);"></i> اسلایدهای صفحه اصلی</h4>
+            <button class="btn btn-content btn-sm" onclick="openSliderForm()"><i class="fas fa-plus"></i> افزودن اسلاید</button>
+        </div>
+
+        <!-- فرم اسلاید (مخفی) -->
+        <div id="sliderForm" style="display:none; background:#f8fafc; padding:1.5rem; border-radius:12px; margin-bottom:1rem; border:1px dashed #e2e8f0;">
+            <h5 id="sliderFormTitle">افزودن اسلاید جدید</h5>
+            <input type="hidden" id="sliderId">
+            <div class="form-grid">
+                <div class="form-group"><label>عنوان اصلی</label><input type="text" id="sliderTitle" placeholder="متن بزرگ اسلاید"></div>
+                <div class="form-group"><label>زیرعنوان</label><input type="text" id="sliderSubtitle" placeholder="متن کوچک اسلاید"></div>
+                <div class="form-group"><label>متن دکمه</label><input type="text" id="sliderBtnText" placeholder="مثلاً: مشاهده تورها"></div>
+                <div class="form-group"><label>لینک دکمه</label><input type="text" id="sliderBtnLink" placeholder="مثلاً: #packages"></div>
+                <div class="form-group"><label>تصویر اسلاید (حداکثر ۵ مگابایت)</label><input type="file" id="sliderImage" accept="image/jpeg,image/png,image/webp,image/gif"><input type="hidden" id="sliderExistingImage"><small>برای حفظ تصویر فعلی، فایل جدید انتخاب نکنید.</small><img id="sliderImagePreview" alt="پیش‌نمایش اسلاید" style="display:none;max-width:220px;max-height:100px;object-fit:cover;border-radius:8px;margin-top:8px;"></div>
+                <div class="form-group"><label>ترتیب نمایش</label><input type="number" id="sliderOrder" value="0" min="0"></div>
+                <div class="form-group">
+                    <label>وضعیت</label>
+                    <select id="sliderActive"><option value="true">فعال</option><option value="false">غیرفعال</option></select>
+                </div>
+            </div>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn btn-content btn-sm" onclick="saveSlider()"><i class="fas fa-save"></i> ذخیره</button>
+                <button class="btn btn-outline btn-sm" onclick="closeSliderForm()">انصراف</button>
+            </div>
+        </div>
+
+        <div class="items-grid" id="sliderItems"></div>
+    </div>
+
+    <!-- ============ تب مقاصد ============ -->
+    <div class="tab-content" id="tab-destinations">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h4><i class="fas fa-map-marker-alt" style="color:#ef4444;"></i> مقاصد پرطرفدار</h4>
+            <button class="btn btn-content btn-sm" onclick="openDestinationForm()"><i class="fas fa-plus"></i> افزودن مقصد</button>
+        </div>
+
+        <div id="destinationForm" style="display:none; background:#f8fafc; padding:1.5rem; border-radius:12px; margin-bottom:1rem; border:1px dashed #e2e8f0;">
+            <h5 id="destFormTitle">افزودن مقصد جدید</h5>
+            <input type="hidden" id="destId">
+            <div class="form-grid col-3">
+                <div class="form-group"><label>نام مقصد</label><input type="text" id="destName" placeholder="مثلاً: پاریس، فرانسه"></div>
+                <div class="form-group"><label>تعداد تور فعال</label><input type="text" id="destTours" placeholder="مثلاً: ۱۲ تور فعال"></div>
+                <div class="form-group"><label>تصویر مقصد (حداکثر ۵ مگابایت)</label><input type="file" id="destImage" accept="image/jpeg,image/png,image/webp,image/gif"><input type="hidden" id="destExistingImage"><small>برای حفظ تصویر فعلی، فایل جدید انتخاب نکنید.</small><img id="destImagePreview" alt="پیش‌نمایش مقصد" style="display:none;max-width:220px;max-height:100px;object-fit:cover;border-radius:8px;margin-top:8px;"></div>
+                <div class="form-group"><label>لینک</label><input type="text" id="destLink" placeholder="#"></div>
+                <div class="form-group"><label>ترتیب</label><input type="number" id="destOrder" value="0"></div>
+                <div class="form-group">
+                    <label>سایز کارت</label>
+                    <select id="destSize"><option value="normal">معمولی</option><option value="large">بزرگ</option></select>
+                </div>
+            </div>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn btn-content btn-sm" onclick="saveDestination()"><i class="fas fa-save"></i> ذخیره</button>
+                <button class="btn btn-outline btn-sm" onclick="closeDestinationForm()">انصراف</button>
+            </div>
+        </div>
+
+        <div class="items-grid" id="destinationItems"></div>
+    </div>
+
+    <!-- ============ تب خدمات ============ -->
+    <div class="tab-content" id="tab-services">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h4><i class="fas fa-concierge-bell" style="color:#f59e0b;"></i> خدمات</h4>
+            <button class="btn btn-content btn-sm" onclick="openServiceForm()"><i class="fas fa-plus"></i> افزودن خدمت</button>
+        </div>
+
+        <div id="serviceForm" style="display:none; background:#f8fafc; padding:1.5rem; border-radius:12px; margin-bottom:1rem; border:1px dashed #e2e8f0;">
+            <h5 id="serviceFormTitle">افزودن خدمت جدید</h5>
+            <input type="hidden" id="serviceId">
+            <div class="form-grid">
+                <div class="form-group"><label>عنوان خدمت</label><input type="text" id="serviceTitle" placeholder="مثلاً: تورهای جهانی"></div>
+                <div class="form-group"><label>توضیحات</label><input type="text" id="serviceDesc" placeholder="توضیح کوتاه"></div>
+                <div class="form-group"><label>آیکون (Font Awesome)</label><input type="text" id="serviceIcon" placeholder="مثلاً: fas fa-globe"></div>
+                <div class="form-group"><label>ترتیب</label><input type="number" id="serviceOrder" value="0"></div>
+            </div>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn btn-content btn-sm" onclick="saveService()"><i class="fas fa-save"></i> ذخیره</button>
+                <button class="btn btn-outline btn-sm" onclick="closeServiceForm()">انصراف</button>
+            </div>
+        </div>
+
+        <div class="items-grid" id="serviceItems"></div>
+    </div>
+
+    <!-- ============ تب نظرات ============ -->
+    <div class="tab-content" id="tab-testimonials">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h4><i class="fas fa-comment-dots" style="color:#10b981;"></i> نظرات مشتریان</h4>
+            <button class="btn btn-content btn-sm" onclick="openTestimonialForm()"><i class="fas fa-plus"></i> افزودن نظر</button>
+        </div>
+
+        <div id="testimonialForm" style="display:none; background:#f8fafc; padding:1.5rem; border-radius:12px; margin-bottom:1rem; border:1px dashed #e2e8f0;">
+            <h5 id="testFormTitle">افزودن نظر جدید</h5>
+            <input type="hidden" id="testId">
+            <div class="form-grid">
+                <div class="form-group"><label>نام مشتری</label><input type="text" id="testName" placeholder="نام و نام خانوادگی"></div>
+                <div class="form-group"><label>شهر</label><input type="text" id="testCity" placeholder="مثلاً: تهران"></div>
+                <div class="form-group"><label>آدرس تصویر</label><input type="text" id="testImage" placeholder="https://..."></div>
+                <div class="form-group"><label>امتیاز (۱-۵)</label><input type="number" id="testRating" value="5" min="1" max="5"></div>
+                <div class="form-group full-width"><label>متن نظر</label><textarea id="testText" rows="2"></textarea></div>
+            </div>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn btn-content btn-sm" onclick="saveTestimonial()"><i class="fas fa-save"></i> ذخیره</button>
+                <button class="btn btn-outline btn-sm" onclick="closeTestimonialForm()">انصراف</button>
+            </div>
+        </div>
+
+        <div class="items-grid" id="testimonialItems"></div>
+    </div>
+
+    <!-- ============ تب تورلیدرها ============ -->
+    <div class="tab-content" id="tab-guides">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h4><i class="fas fa-user-tie" style="color:#8b5cf6;"></i> تورلیدرهای نمایشی</h4>
+            <button class="btn btn-content btn-sm" onclick="openGuideForm()"><i class="fas fa-plus"></i> افزودن تورلیدر</button>
+        </div>
+
+        <div id="guideForm" style="display:none; background:#f8fafc; padding:1.5rem; border-radius:12px; margin-bottom:1rem; border:1px dashed #e2e8f0;">
+            <h5 id="guideFormTitle">افزودن تورلیدر جدید</h5>
+            <input type="hidden" id="guideId">
+            <div class="form-grid col-3">
+                <div class="form-group"><label>نام کامل</label><input type="text" id="guideName" placeholder="نام و نام خانوادگی"></div>
+                <div class="form-group"><label>سمت</label><input type="text" id="guideRole" placeholder="مثلاً: راهنمای ارشد"></div>
+                <div class="form-group"><label>آدرس تصویر</label><input type="text" id="guideImage" placeholder="https://..."></div>
+                <div class="form-group"><label>اینستاگرام</label><input type="text" id="guideInstagram" placeholder="لینک"></div>
+                <div class="form-group"><label>توییتر</label><input type="text" id="guideTwitter" placeholder="لینک"></div>
+                <div class="form-group"><label>لینکدین</label><input type="text" id="guideLinkedin" placeholder="لینک"></div>
+                <div class="form-group"><label>ترتیب</label><input type="number" id="guideOrder" value="0"></div>
+            </div>
+            <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+                <button class="btn btn-content btn-sm" onclick="saveGuide()"><i class="fas fa-save"></i> ذخیره</button>
+                <button class="btn btn-outline btn-sm" onclick="closeGuideForm()">انصراف</button>
+            </div>
+        </div>
+
+        <div class="items-grid" id="guideItems"></div>
+    </div>
+
+    <!-- ============ تب تنظیمات ============ -->
+    <div class="tab-content" id="tab-settings">
+        <h4><i class="fas fa-cog" style="color:#64748b;"></i> تنظیمات عمومی سایت</h4>
+        <div style="background:#f8fafc; padding:1.5rem; border-radius:12px; margin-top:1rem;">
+            <div class="form-grid">
+                <div class="form-group"><label>عنوان سایت</label><input type="text" id="siteTitle" value="تراولا"></div>
+                <div class="form-group"><label>شعار سایت</label><input type="text" id="siteSlogan" value="بهترین تورهای گردشگری"></div>
+                <div class="form-group"><label>ایمیل</label><input type="email" id="siteEmail" value="info@travela.com"></div>
+                <div class="form-group"><label>تلفن</label><input type="text" id="sitePhone" value="۰۲۱-۴۴۴۴۵۵۵۵"></div>
+                <div class="form-group"><label>آدرس</label><input type="text" id="siteAddress" value="تهران، خیابان ولیعصر"></div>
+                <div class="form-group"><label>متن کپی‌رایت</label><input type="text" id="siteCopyright" value="© ۱۴۰۴ تمامی حقوق محفوظ است"></div>
+            </div>
+            <div class="form-grid" style="margin-top:1rem;">
+                <div class="form-group"><label>اینستاگرام</label><input type="text" id="socialInstagram" placeholder="لینک"></div>
+                <div class="form-group"><label>تلگرام</label><input type="text" id="socialTelegram" placeholder="لینک"></div>
+                <div class="form-group"><label>توییتر</label><input type="text" id="socialTwitter" placeholder="لینک"></div>
+                <div class="form-group"><label>لینکدین</label><input type="text" id="socialLinkedin" placeholder="لینک"></div>
+            </div>
+            <button class="btn btn-content btn-sm" style="margin-top:1rem;" onclick="saveSiteSettings()"><i class="fas fa-save"></i> ذخیره تنظیمات</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = '/api';
+const token = localStorage.getItem('token');
+
+// ============ داده‌های نمونه ============
+let sliderData = [];
+let destinationData = [];
+let testimonialData = [];
+
+let serviceData = [
+    { id:'sv1', title:'تورهای جهانی', desc:'بهترین تورهای داخلی و خارجی', icon:'fas fa-globe-americas', order:0 },
+    { id:'sv2', title:'رزرو هتل', desc:'همکاری با بهترین هتل‌ها', icon:'fas fa-hotel', order:1 },
+    { id:'sv3', title:'بلیط پرواز', desc:'رزرو بلیط تمامی ایرلاین‌ها', icon:'fas fa-plane', order:2 },
+    { id:'sv4', title:'پشتیبانی ۲۴/۷', desc:'تیم پشتیبانی در تمام ساعات', icon:'fas fa-headset', order:3 }
+];
+
+let guideData = [
+    { id:'g1', name:'احمد حسینی', role:'راهنمای ارشد', image:'https://randomuser.me/api/portraits/men/45.jpg', instagram:'#', twitter:'#', linkedin:'#', order:0 },
+    { id:'g2', name:'زهرا احمدی', role:'راهنمای تور', image:'https://randomuser.me/api/portraits/women/68.jpg', instagram:'#', twitter:'#', linkedin:'#', order:1 },
+    { id:'g3', name:'رضا جعفری', role:'راهنمای تور', image:'https://randomuser.me/api/portraits/men/22.jpg', instagram:'#', twitter:'#', linkedin:'#', order:2 },
+    { id:'g4', name:'مریم اکبری', role:'راهنمای تور', image:'https://randomuser.me/api/portraits/women/33.jpg', instagram:'#', twitter:'#', linkedin:'#', order:3 }
+];
+
+// ============ توابع کمکی ============
+function escapeHtml(value) { return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
+
+function showToast(m, t='success') {
+    const el = document.getElementById('toast');
+    el.textContent = m; el.className = `toast ${t} show`;
+    setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    loadAllData();
+}
+
+async function adminRequest(path, options = {}) {
+    if (!token) throw new Error('نشست مدیر پیدا نشد؛ دوباره وارد پنل شوید.');
+    const headers = { ...(options.headers || {}), Authorization: `Bearer ${token}` };
+    if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.message || 'درخواست ناموفق بود.');
+    return payload;
+}
+
+async function loadAllData() {
+    try {
+        const [slides, destinations, reviews] = await Promise.all([
+            adminRequest('/admin/content/slides'),
+            adminRequest('/admin/content/destinations'),
+            adminRequest('/admin/content/reviews')
+        ]);
+        sliderData = Array.isArray(slides) ? slides : [];
+        destinationData = Array.isArray(destinations) ? destinations : [];
+        testimonialData = Array.isArray(reviews) ? reviews : [];
+        renderSliders(); renderDestinations(); renderTestimonials();
+        renderServices(); renderGuides();
+    } catch (error) {
+        showToast('❌ ' + error.message, 'error');
+        renderSliders(); renderDestinations(); renderTestimonials(); renderServices(); renderGuides();
+    }
+}
+
+// ============ اسلایدر ============
+function openSliderForm(id=null) {
+    const form = document.getElementById('sliderForm'); form.style.display = 'block';
+    document.getElementById('sliderImage').value = ''; 
+    if (id) {
+        const item = sliderData.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('sliderId').value = item.id;
+        document.getElementById('sliderTitle').value = item.title || '';
+        document.getElementById('sliderSubtitle').value = item.subtitle || '';
+        document.getElementById('sliderBtnText').value = item.buttonText || '';
+        document.getElementById('sliderBtnLink').value = item.buttonLink || '#packages';
+        document.getElementById('sliderExistingImage').value = item.image || '';
+        document.getElementById('sliderOrder').value = item.displayOrder ?? 0;
+        document.getElementById('sliderActive').value = item.isActive ? 'true' : 'false';
+        const preview = document.getElementById('sliderImagePreview'); preview.src = contentImageUrl(item.image); preview.style.display = item.image ? 'block' : 'none';
+        document.getElementById('sliderFormTitle').textContent = 'ویرایش اسلاید';
+    } else {
+        document.getElementById('sliderId').value = '';
+        ['sliderTitle','sliderSubtitle','sliderBtnText','sliderBtnLink','sliderOrder'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('sliderImage').value = ''; document.getElementById('sliderOrder').value = '0';
+        document.getElementById('sliderExistingImage').value = ''; document.getElementById('sliderImagePreview').style.display = 'none';
+        document.getElementById('sliderActive').value = 'true'; document.getElementById('sliderFormTitle').textContent = 'افزودن اسلاید جدید';
+    }
+}
+function closeSliderForm() { document.getElementById('sliderForm').style.display = 'none'; }
+function contentImageUrl(value) { const v = String(value || ''); return /^https?:\/\//i.test(v) ? v : `${window.location.origin}${v.startsWith('/') ? '' : '/'}${v}`; }
+function previewContentFile(inputId, previewId) {
+    const input = document.getElementById(inputId), preview = document.getElementById(previewId), file = input.files && input.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) { input.value = ''; showToast('تصویر باید معتبر و حداکثر ۵ مگابایت باشد.', 'error'); return; }
+    preview.src = URL.createObjectURL(file); preview.style.display = 'block';
+}
+document.getElementById('sliderImage').addEventListener('change', () => previewContentFile('sliderImage', 'sliderImagePreview'));
+document.getElementById('destImage').addEventListener('change', () => previewContentFile('destImage', 'destImagePreview'));
+async function saveSlider() {
+    try {
+        const id = document.getElementById('sliderId').value;
+        const file = document.getElementById('sliderImage').files[0];
+        const existingImage = document.getElementById('sliderExistingImage').value;
+        if (!file && !existingImage) return showToast('برای اسلاید یک تصویر انتخاب کنید.', 'error');
+        const body = new FormData();
+        body.append('title', document.getElementById('sliderTitle').value.trim());
+        body.append('subtitle', document.getElementById('sliderSubtitle').value.trim());
+        body.append('buttonText', document.getElementById('sliderBtnText').value.trim());
+        body.append('buttonLink', document.getElementById('sliderBtnLink').value.trim() || '#packages');
+        body.append('displayOrder', document.getElementById('sliderOrder').value || '0');
+        body.append('isActive', document.getElementById('sliderActive').value);
+        if (file) body.append('image', file); else body.append('image', existingImage);
+        await adminRequest(`/admin/content/slides${id ? `/${encodeURIComponent(id)}` : ''}`, { method: id ? 'PUT' : 'POST', body });
+        closeSliderForm(); await loadAllData(); showToast('اسلاید در دیتابیس ذخیره شد.');
+    } catch (error) { showToast('❌ ' + error.message, 'error'); }
+}
+function renderSliders() {
+    document.getElementById('sliderItems').innerHTML = sliderData.map(item => `
+        <div class="item-card"><img src="${contentImageUrl(item.image)}" alt="${escapeHtml(item.title)}" onerror="this.style.opacity='.35'">
+            <span class="order-badge">#${item.displayOrder ?? 0}</span><span class="status-dot ${item.isActive ? 'status-active' : 'status-inactive'}"></span>
+            <div class="item-body"><h5>${escapeHtml(item.title)}</h5><p>${escapeHtml(item.subtitle || '')} | دکمه: ${escapeHtml(item.buttonText || '')}</p></div>
+            <div class="item-actions"><button class="btn btn-outline btn-sm" onclick="openSliderForm('${item.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-sm" onclick="deleteSlider('${item.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('') || '<p>هنوز اسلایدی ثبت نشده است.</p>';
+}
+async function deleteSlider(id) {
+    if (!confirm('آیا از حذف این اسلاید اطمینان دارید؟')) return;
+    try { await adminRequest(`/admin/content/slides/${encodeURIComponent(id)}`, { method: 'DELETE' }); await loadAllData(); showToast('اسلاید حذف شد.'); }
+    catch (error) { showToast('❌ ' + error.message, 'error'); }
+}
+
+// ============ مقاصد ============
+function openDestinationForm(id=null) {
+    document.getElementById('destinationForm').style.display = 'block';
+    document.getElementById('destImage').value = ''; 
+    if (id) {
+        const item = destinationData.find(x => x.id === id); if (!item) return;
+        document.getElementById('destId').value = item.id;
+        document.getElementById('destName').value = item.title || '';
+        document.getElementById('destTours').value = item.itemCountLabel || '';
+        document.getElementById('destExistingImage').value = item.image || '';
+        document.getElementById('destLink').value = item.buttonLink || '#packages';
+        document.getElementById('destOrder').value = item.displayOrder ?? 0;
+        document.getElementById('destSize').value = item.size || 'normal';
+        const preview = document.getElementById('destImagePreview'); preview.src = contentImageUrl(item.image); preview.style.display = item.image ? 'block' : 'none';
+        document.getElementById('destFormTitle').textContent = 'ویرایش مقصد';
+    } else {
+        document.getElementById('destId').value = '';
+        ['destName','destTours','destLink','destOrder'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('destImage').value = ''; document.getElementById('destOrder').value = '0'; document.getElementById('destSize').value = 'normal';
+        document.getElementById('destExistingImage').value = ''; document.getElementById('destImagePreview').style.display = 'none';
+        document.getElementById('destFormTitle').textContent = 'افزودن مقصد جدید';
+    }
+}
+function closeDestinationForm() { document.getElementById('destinationForm').style.display = 'none'; }
+async function saveDestination() {
+    try {
+        const id = document.getElementById('destId').value;
+        const file = document.getElementById('destImage').files[0];
+        const existingImage = document.getElementById('destExistingImage').value;
+        if (!file && !existingImage) return showToast('برای مقصد یک تصویر انتخاب کنید.', 'error');
+        const body = new FormData();
+        body.append('title', document.getElementById('destName').value.trim());
+        body.append('itemCountLabel', document.getElementById('destTours').value.trim());
+        body.append('buttonLink', document.getElementById('destLink').value.trim() || '#packages');
+        body.append('displayOrder', document.getElementById('destOrder').value || '0');
+        body.append('size', document.getElementById('destSize').value);
+        body.append('isActive', 'true');
+        if (file) body.append('image', file); else body.append('image', existingImage);
+        await adminRequest(`/admin/content/destinations${id ? `/${encodeURIComponent(id)}` : ''}`, { method: id ? 'PUT' : 'POST', body });
+        closeDestinationForm(); await loadAllData(); showToast('مقصد در دیتابیس ذخیره شد.');
+    } catch (error) { showToast('❌ ' + error.message, 'error'); }
+}
+function renderDestinations() {
+    document.getElementById('destinationItems').innerHTML = destinationData.map(item => `
+        <div class="item-card"><img src="${contentImageUrl(item.image)}" alt="${escapeHtml(item.title)}" onerror="this.style.opacity='.35'"><span class="order-badge">#${item.displayOrder ?? 0}</span>
+            <div class="item-body"><h5>${escapeHtml(item.title)}</h5><p>${escapeHtml(item.itemCountLabel || '')} | سایز: ${item.size === 'large' ? 'بزرگ' : 'معمولی'}</p></div>
+            <div class="item-actions"><button class="btn btn-outline btn-sm" onclick="openDestinationForm('${item.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-danger btn-sm" onclick="deleteDestination('${item.id}')"><i class="fas fa-trash"></i></button></div></div>`).join('') || '<p>هنوز مقصدی ثبت نشده است.</p>';
+}
+async function deleteDestination(id) {
+    if (!confirm('این مقصد حذف شود؟')) return;
+    try { await adminRequest(`/admin/content/destinations/${encodeURIComponent(id)}`, { method: 'DELETE' }); await loadAllData(); showToast('مقصد حذف شد.'); }
+    catch (error) { showToast('❌ ' + error.message, 'error'); }
+}
+
+// ============ خدمات ============
+function openServiceForm(id=null) {
+    document.getElementById('serviceForm').style.display = 'block';
+    if (id) {
+        const s = serviceData.find(x => x.id === id);
+        if (s) {
+            document.getElementById('serviceId').value = s.id;
+            document.getElementById('serviceTitle').value = s.title;
+            document.getElementById('serviceDesc').value = s.desc;
+            document.getElementById('serviceIcon').value = s.icon;
+            document.getElementById('serviceOrder').value = s.order;
+            document.getElementById('serviceFormTitle').textContent = 'ویرایش خدمت';
+        }
+    } else {
+        document.getElementById('serviceId').value = '';
+        document.getElementById('serviceForm').reset();
+        document.getElementById('serviceFormTitle').textContent = 'افزودن خدمت جدید';
+    }
+}
+function closeServiceForm() { document.getElementById('serviceForm').style.display = 'none'; }
+function saveService() {
+    const data = {
+        id: document.getElementById('serviceId').value || 'sv' + Date.now(),
+        title: document.getElementById('serviceTitle').value,
+        desc: document.getElementById('serviceDesc').value,
+        icon: document.getElementById('serviceIcon').value,
+        order: parseInt(document.getElementById('serviceOrder').value) || 0
+    };
+    const idx = serviceData.findIndex(x => x.id === data.id);
+    if (idx !== -1) serviceData[idx] = data;
+    else serviceData.push(data);
+    serviceData.sort((a,b) => a.order - b.order);
+    renderServices(); closeServiceForm();
+    showToast('✅ خدمت ذخیره شد.');
+}
+function renderServices() {
+    document.getElementById('serviceItems').innerHTML = serviceData.map(s => `
+        <div class="item-card">
+            <div class="item-body" style="text-align:center; padding:2rem 1rem;">
+                <i class="${s.icon}" style="font-size:2.5rem; color:var(--content-color); margin-bottom:1rem;"></i>
+                <h5>${s.title}</h5>
+                <p>${s.desc}</p>
+                <small>ترتیب: ${s.order}</small>
+            </div>
+            <div class="item-actions">
+                <button class="btn btn-outline btn-sm" onclick="openServiceForm('${s.id}')"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-danger btn-sm" onclick="deleteService('${s.id}')"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+function deleteService(id) {
+    if (confirm('حذف شود؟')) { serviceData = serviceData.filter(s => s.id !== id); renderServices(); showToast('✅ حذف شد.'); }
+}
+
+// ============ نظرات ============
+function openTestimonialForm(id=null) {
+    document.getElementById('testimonialForm').style.display = 'block';
+    if (id) {
+        const item = testimonialData.find(x => x.id === id); if (!item) return;
+        document.getElementById('testId').value = item.id;
+        document.getElementById('testName').value = item.name || '';
+        document.getElementById('testCity').value = item.city || '';
+        document.getElementById('testImage').value = item.avatar || '';
+        document.getElementById('testRating').value = item.rating || 5;
+        document.getElementById('testText').value = item.text || '';
+        document.getElementById('testFormTitle').textContent = 'ویرایش نظر';
+    } else {
+        document.getElementById('testId').value = ''; document.getElementById('testimonialForm').reset();
+        document.getElementById('testRating').value = 5; document.getElementById('testFormTitle').textContent = 'افزودن نظر مدیر';
+    }
+}
+function closeTestimonialForm() { document.getElementById('testimonialForm').style.display = 'none'; }
+async function saveTestimonial() {
+    const id = document.getElementById('testId').value;
+    const data = { name: document.getElementById('testName').value.trim(), city: document.getElementById('testCity').value.trim(), avatar: document.getElementById('testImage').value.trim(), rating: Number(document.getElementById('testRating').value), text: document.getElementById('testText').value.trim() };
+    try {
+        await adminRequest(`/admin/content/reviews${id ? `/${encodeURIComponent(id)}` : ''}`, { method: id ? 'PUT' : 'POST', body: JSON.stringify(data) });
+        closeTestimonialForm(); await loadAllData(); showToast('نظر در دیتابیس ذخیره شد.');
+    } catch (error) { showToast('❌ ' + error.message, 'error'); }
+}
+function renderTestimonials() {
+    document.getElementById('testimonialItems').innerHTML = testimonialData.map(item => {
+        const statusText = item.status === 'approved' ? 'تأیید شده و منتشر' : item.status === 'rejected' ? 'رد شده' : 'در انتظار تأیید';
+        const statusColor = item.status === 'approved' ? '#10b981' : item.status === 'rejected' ? '#ef4444' : '#f59e0b';
+        const avatar = contentImageUrl(item.avatar || 'https://randomuser.me/api/portraits/lego/1.jpg');
+        return `<div class="item-card"><div class="item-body" style="text-align:center;padding:1.5rem;"><img src="${avatar}" alt="${escapeHtml(item.name)}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-bottom:.5rem"><h5>${escapeHtml(item.name)}</h5><p>${escapeHtml(item.city || '')}</p><p style="color:#f59e0b">${'⭐'.repeat(Math.max(1, Math.min(5, Number(item.rating) || 5)))}</p><p>«${escapeHtml(item.text)}»</p><p style="color:${statusColor};font-weight:700">${statusText}</p></div><div class="item-actions" style="flex-wrap:wrap"><button class="btn btn-outline btn-sm" onclick="openTestimonialForm('${item.id}')"><i class="fas fa-edit"></i></button>${item.status !== 'approved' ? `<button class="btn btn-success btn-sm" onclick="setReviewStatus('${item.id}','approved')">تأیید و انتشار</button>` : `<button class="btn btn-outline btn-sm" onclick="setReviewStatus('${item.id}','pending')">برداشتن انتشار</button>`}${item.status !== 'rejected' ? `<button class="btn btn-outline btn-sm" onclick="setReviewStatus('${item.id}','rejected')">رد</button>` : ''}<button class="btn btn-danger btn-sm" onclick="deleteTestimonial('${item.id}')"><i class="fas fa-trash"></i></button></div></div>`;
+    }).join('') || '<p>هنوز نظری ثبت نشده است.</p>';
+}
+async function setReviewStatus(id, status) {
+    try { await adminRequest(`/admin/content/reviews/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }); await loadAllData(); showToast(status === 'approved' ? 'نظر تأیید و منتشر شد.' : status === 'rejected' ? 'نظر رد شد.' : 'نظر از انتشار خارج شد.'); }
+    catch (error) { showToast('❌ ' + error.message, 'error'); }
+}
+async function deleteTestimonial(id) {
+    if (!confirm('این نظر حذف شود؟')) return;
+    try { await adminRequest(`/admin/content/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' }); await loadAllData(); showToast('نظر حذف شد.'); }
+    catch (error) { showToast('❌ ' + error.message, 'error'); }
+}
+
+// ============ تورلیدرها ============
+function openGuideForm(id=null) {
+    document.getElementById('guideForm').style.display = 'block';
+    if (id) {
+        const g = guideData.find(x => x.id === id);
+        if (g) {
+            document.getElementById('guideId').value = g.id;
+            document.getElementById('guideName').value = g.name;
+            document.getElementById('guideRole').value = g.role;
+            document.getElementById('guideImage').value = g.image;
+            document.getElementById('guideInstagram').value = g.instagram;
+            document.getElementById('guideTwitter').value = g.twitter;
+            document.getElementById('guideLinkedin').value = g.linkedin;
+            document.getElementById('guideOrder').value = g.order;
+            document.getElementById('guideFormTitle').textContent = 'ویرایش تورلیدر';
+        }
+    } else {
+        document.getElementById('guideId').value = '';
+        document.getElementById('guideForm').reset();
+        document.getElementById('guideFormTitle').textContent = 'افزودن تورلیدر جدید';
+    }
+}
+function closeGuideForm() { document.getElementById('guideForm').style.display = 'none'; }
+function saveGuide() {
+    const data = {
+        id: document.getElementById('guideId').value || 'g' + Date.now(),
+        name: document.getElementById('guideName').value,
+        role: document.getElementById('guideRole').value,
+        image: document.getElementById('guideImage').value,
+        instagram: document.getElementById('guideInstagram').value,
+        twitter: document.getElementById('guideTwitter').value,
+        linkedin: document.getElementById('guideLinkedin').value,
+        order: parseInt(document.getElementById('guideOrder').value) || 0
+    };
+    const idx = guideData.findIndex(x => x.id === data.id);
+    if (idx !== -1) guideData[idx] = data;
+    else guideData.push(data);
+    guideData.sort((a,b) => a.order - b.order);
+    renderGuides(); closeGuideForm();
+    showToast('✅ تورلیدر ذخیره شد.');
+}
+function renderGuides() {
+    document.getElementById('guideItems').innerHTML = guideData.map(g => `
+        <div class="item-card">
+            <img src="${g.image}" alt="${g.name}">
+            <div class="item-body">
+                <h5>${g.name}</h5>
+                <p>${g.role}</p>
+            </div>
+            <div class="item-actions">
+                <button class="btn btn-outline btn-sm" onclick="openGuideForm('${g.id}')"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-danger btn-sm" onclick="deleteGuide('${g.id}')"><i class="fas fa-trash"></i></button>
+            </div>
+        </div>
+    `).join('');
+}
+function deleteGuide(id) {
+    if (confirm('حذف شود؟')) { guideData = guideData.filter(g => g.id !== id); renderGuides(); showToast('✅ حذف شد.'); }
+}
+
+// ============ تنظیمات ============
+function saveSiteSettings() {
+    showToast('✅ تنظیمات سایت ذخیره شد.');
+}
+
+// ============ اولیه ============
+document.addEventListener('DOMContentLoaded', loadAllData);
+</script>
+</body>
+</html>
