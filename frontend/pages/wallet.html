@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت کیف پول و امتیازات</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 1.5rem; font-family: 'Vazirmatn', sans-serif; background: #f0f2f5; }
+        .card { background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group label { font-weight: 600; color: #495057; font-size: 0.9rem; }
+        .form-group input, .form-group select { 
+            padding: 0.75rem; border: 1px solid #ced4da; border-radius: 8px; font-size: 0.95rem; background: #fafafa; width: 100%; 
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #3b82f6; outline: none; }
+        .btn-primary { 
+            width: 100%; padding: 0.8rem; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: 0.3s; 
+        }
+        .btn-primary:hover { background: #2563eb; }
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.8rem; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+        th { background: #f8f9fa; font-weight: 600; color: #495057; }
+        tr:hover { background-color: #f8f9fa; }
+        .btn-action { border: none; padding: 0.4rem 0.6rem; border-radius: 4px; cursor: pointer; margin: 0 2px; transition: 0.2s; }
+        .btn-edit { background: #f59e0b; color: #fff; }
+        .btn-delete { background: #ef4444; color: #fff; }
+        @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3 style="margin-bottom: 1.5rem; color: #1a1a2e;"><i class="fas fa-wallet" style="color: #3b82f6;"></i> تنظیمات امتیازات</h3>
+        <form id="walletForm">
+            <div class="form-group"><label>امتیاز به ازای هر ۱ دلار خرید</label><input type="number" id="pointsPerDollar" value="1" required></div>
+            <div class="form-group"><label>حداقل امتیاز برای دریافت تخفیف</label><input type="number" id="minPoints" value="100" required></div>
+            <div class="form-group"><label>ارزش هر امتیاز (دلار)</label><input type="number" id="pointValue" step="0.01" value="0.01" required></div>
+            <button type="submit" class="btn-primary">ذخیره تنظیمات</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 1rem; color: #1a1a2e;"><i class="fas fa-list" style="color: #f59e0b;"></i> آخرین تراکنش‌ها</h3>
+        <div class="table-container">
+            <table>
+                <thead><tr><th>#</th><th>کاربر</th><th>نوع</th><th>مبلغ</th><th>امتیاز</th><th>تاریخ</th></tr></thead>
+                <tbody id="walletTableBody"><tr><td colspan="6" style="text-align:center; color:#888;">در حال بارگذاری...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        const token = localStorage.getItem('token');
+
+        async function loadWallet() {
+            const tbody = document.getElementById('walletTableBody');
+            try {
+                const res = await fetch(API_BASE + '/admin/wallet', { headers: { 'Authorization': 'Bearer ' + token } });
+                const data = await res.json();
+                if (!data || data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#888;">هیچ تراکنشی یافت نشد.</td></tr>';
+					} else {
+                    tbody.innerHTML = data.map((t, i) => 
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${t.userName}</td>
+                            <td>${t.type === 'earn' ? 'افزایش' : 'کاهش'}</td>
+                            <td>$${t.amount}</td>
+                            <td>${t.points}</td>
+                            <td>${new Date(t.createdAt).toLocaleDateString('fa-IR')}</td>
+                        </tr>
+                    ).join('');
+                }
+            } catch (error) {
+                console.error(error);
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#ef4444;">خطا در ارتباط با سرور</td></tr>';
+            }
+        }
+
+        document.getElementById('walletForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const data = {
+                pointsPerDollar: parseFloat(document.getElementById('pointsPerDollar').value),
+                minPoints: parseInt(document.getElementById('minPoints').value),
+                pointValue: parseFloat(document.getElementById('pointValue').value)
+            };
+            try {
+                const res = await fetch(API_BASE + '/admin/wallet', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) { alert('✅ تنظیمات ذخیره شد!'); }
+                else { const err = await res.json(); alert('❌ خطا: ' + err.message); }
+            } catch (error) { alert('❌ خطا در ارتباط با سرور'); }
+        });
+
+        document.addEventListener('DOMContentLoaded', loadWallet);
+    </script>
+</body>
+</html>

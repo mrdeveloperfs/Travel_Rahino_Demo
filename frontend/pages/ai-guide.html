@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>راهنمای هوشمند سفر</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 1.5rem; font-family: 'Vazirmatn', sans-serif; background: #f0f2f5; }
+        .card { background: #fff; padding: 1.5rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+        .form-group label { font-weight: 600; color: #495057; font-size: 0.9rem; }
+        .form-group select, .form-group textarea, .form-group input { 
+            padding: 0.75rem; border: 1px solid #ced4da; border-radius: 8px; font-size: 0.95rem; background: #fafafa; width: 100%; 
+        }
+        .form-group select:focus, .form-group textarea:focus { border-color: #3b82f6; outline: none; }
+        .btn-primary { 
+            width: 100%; padding: 0.8rem; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: 0.3s; 
+        }
+        .btn-primary:hover { background: #2563eb; }
+        .ai-response-box {
+            background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 1rem; min-height: 150px;
+            white-space: pre-wrap; line-height: 1.8;
+        }
+        .ai-status { font-size: 0.85rem; color: #6c757d; display: block; margin-top: 0.5rem; }
+        .ai-status.success { color: #10b981; }
+        .ai-status.error { color: #ef4444; }
+        .loading-spinner { display: none; text-align: center; padding: 2rem; }
+        .loading-spinner.active { display: block; }
+        .loading-spinner i { font-size: 2rem; color: #3b82f6; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3 style="margin-bottom: 1.5rem; color: #1a1a2e;"><i class="fas fa-robot" style="color: #3b82f6;"></i> راهنمای هوشمند سفر</h3>
+        
+        <div class="form-group">
+            <label>انتخاب سرویس هوش مصنوعی</label>
+            <select id="aiService">
+                <option value="deepseek">DeepSeek</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="backup">سرویس پشتیبان (رایگان)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>سوال یا درخواست شما (مثلاً: "بهترین هتل‌های استانبول با قیمت مناسب")</label>
+            <textarea id="aiPrompt" rows="4" placeholder="سوال خود را درباره مقاصد، هتل‌ها، غذاها یا نکات سفر بپرسید..."></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="askAI()"><i class="fas fa-paper-plane"></i> دریافت راهنمایی</button>
+
+        <div class="loading-spinner" id="loadingSpinner">
+            <i class="fas fa-spinner"></i>
+            <p style="margin-top: 1rem; color: #6c757d;">در حال دریافت پاسخ از هوش مصنوعی...</p>
+        </div>
+
+        <div class="ai-response-box" id="aiResponse">
+            <span class="ai-status">پاسخ هوش مصنوعی در اینجا نمایش داده می‌شود.</span>
+        </div>
+    </div>
+
+    <script>
+        // تنظیمات APIهای هوش مصنوعی
+        const AI_CONFIG = {
+            deepseek: {
+                url: 'https://api.deepseek.com/v1/chat/completions',
+                key: 'YOUR_DEEPSEEK_API_KEY', // در تنظیمات واقعی باید از متغیر محیطی استفاده شود
+                model: 'deepseek-chat'
+            },
+            gemini: {
+                url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',key: 'YOUR_GEMINI_API_KEY',
+                model: 'gemini-pro'
+            },
+            backup: {
+                // یک API رایگان یا پشتیبان (مثلاً یک سرور محلی یا سرویس رایگان)
+                url: 'https://api.example-free.com/v1/chat', 
+                key: 'free-key',
+                model: 'free-model'
+            }
+        };
+
+        async function askAI() {
+            const prompt = document.getElementById('aiPrompt').value;
+            const selectedService = document.getElementById('aiService').value;
+            const responseBox = document.getElementById('aiResponse');
+            const spinner = document.getElementById('loadingSpinner');
+
+            if (!prompt.trim()) {
+                alert('لطفاً سوال خود را وارد کنید.');
+                return;
+            }
+
+            // نمایش لودینگ
+            spinner.classList.add('active');
+            responseBox.innerHTML = '<span class="ai-status">در حال پردازش...</span>';
+
+            // تابع برای امتحان کردن یک سرویس خاص
+            async function tryService(serviceName) {
+                const config = AI_CONFIG[serviceName];
+                if (!config) return null;
+
+                try {
+                    let response;
+                    if (serviceName === 'gemini') {
+                        // ساختار خاص Gemini
+                        response = await fetch(${config.url}?key=${config.key}, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: prompt }] }]
+                            })
+                        });
+                    } else {
+                        // ساختار استاندارد OpenAI (DeepSeek و پشتیبان)
+                        response = await fetch(config.url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': Bearer ${config.key}
+                            },
+                            body: JSON.stringify({
+                                model: config.model,
+                                messages: [{ role: 'user', content: prompt }]
+                            })
+                        });
+                    }
+
+                    if (!response.ok) throw new Error('خطا در ارتباط با سرویس');
+
+                    const data = await response.json();
+                    
+                    // استخراج پاسخ از ساختارهای مختلف
+                    if (serviceName === 'gemini') {
+                        return data.candidates[0].content.parts[0].text;
+                    } else {
+                        return data.choices[0].message.content;
+                    }
+                } catch (error) {
+                    console.warn(خطا در سرویس ${serviceName}:, error.message);
+                    return null;
+                }
+            }
+
+            // تلاش به ترتیب: انتخاب کاربر -> سرویس بعدی -> سرویس پشتیبان
+            let answer = null;
+            let usedService = selectedService;
+
+            // ۱. تلاش با سرویس انتخاب شده
+            answer = await tryService(selectedService);
+            
+            // ۲. اگر خطا داد، تلاش با سرویس بعدی (Fallback)
+            if (!answer) {
+                const services = Object.keys(AI_CONFIG);
+                const currentIndex = services.indexOf(selectedService);
+                
+                // سعی کن با سرویس‌های بعدی ادامه دهی
+                for (let i = currentIndex + 1; i < services.length; i++) {
+                    const nextService = services[i];
+                    answer = await tryService(nextService);
+                    if (answer) {
+                        usedService = nextService;
+                        break;
+                    }
+                }
+            }
+
+            // ۳. اگر هیچکدام جواب نداد
+            spinner.classList.remove('active');
+			if (answer) {
+                responseBox.innerHTML = 
+                    <div style="margin-bottom: 1rem; font-size: 0.8rem; color: #6c757d; border-bottom: 1px solid #eee; padding-bottom: 0.5rem;">
+                        پاسخ از سرویس: <strong>${usedService}</strong>
+                    </div>
+                    <div>${answer}</div>
+                ;
+            } else {
+                responseBox.innerHTML = 
+                    <span class="ai-status error">
+                        ❌ متأسفانه هیچ یک از سرویس‌های هوش مصنوعی در دسترس نیستند. لطفاً بعداً تلاش کنید.
+                    </span>
+                ;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>مدیریت تیکت‌های پشتیبانی</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css"
+        rel="stylesheet">
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            padding: 1.5rem;
+
+            font-family: 'Vazirmatn', sans-serif;
+
+            background: #f0f2f5;
+
+            color: #1a1a2e;
+        }
+
+
+        .card {
+
+            background: white;
+
+            border-radius: 16px;
+
+            padding: 1.5rem;
+
+            margin-bottom: 1.5rem;
+
+            box-shadow:
+                0 4px 10px rgba(0,0,0,0.05);
+        }
+
+
+        .header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 1rem;
+
+            flex-wrap: wrap;
+
+            margin-bottom: 1.5rem;
+        }
+
+
+        .header h2 {
+
+            margin: 0;
+
+            font-size: 1.3rem;
+        }
+
+
+        .stats {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 1rem;
+
+            margin-bottom: 1.5rem;
+        }
+
+
+        .stat {
+
+            background: white;
+
+            border-radius: 14px;
+
+            padding: 1.2rem;
+
+            box-shadow:
+                0 4px 10px rgba(0,0,0,0.04);
+        }
+
+
+        .stat-title {
+
+            color: #64748b;
+
+            font-size: 0.85rem;
+
+            margin-bottom: 0.5rem;
+        }
+
+
+        .stat-value {
+
+            font-size: 1.5rem;
+
+            font-weight: bold;
+        }
+
+
+        .toolbar {
+
+            display: flex;
+
+            gap: 0.75rem;
+
+            flex-wrap: wrap;
+
+            margin-bottom: 1rem;
+        }
+
+
+        .toolbar input,
+        .toolbar select {
+
+            padding: 0.7rem 0.9rem;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 8px;
+
+            font-family: inherit;
+
+            background: white;
+        }
+
+
+        .toolbar input {
+
+            flex: 1;
+
+            min-width: 220px;
+        }
+
+
+        button {
+
+            font-family: inherit;
+        }
+
+
+        .btn {
+
+            border: none;
+
+            padding: 0.65rem 1rem;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+
+        .btn-primary {
+
+            background: #3b82f6;
+
+            color: white;
+        }
+
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+
+        .btn-secondary {
+
+            background: #64748b;
+
+            color: white;
+        }
+
+
+        .btn-success {
+
+            background: #10b981;
+
+            color: white;
+        }
+
+
+        .table-container {
+
+            overflow-x: auto;
+        }
+
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+            min-width: 850px;
+        }
+
+
+        th,
+        td {
+
+            padding: 0.85rem;
+
+            text-align: right;
+
+            border-bottom:
+                1px solid #e2e8f0;
+        }
+
+
+        th {
+
+            background: #f8fafc;
+
+            color: #475569;
+
+            font-size: 0.85rem;
+        }
+
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+
+        .badge {
+
+            display: inline-block;
+
+            padding:
+                0.25rem 0.7rem;
+
+            border-radius: 50px;
+
+            font-size: 0.78rem;
+
+            font-weight: 600;
+        }
+
+
+        .status-open {
+
+            background: #fef3c7;
+
+            color: #92400e;
+        }
+
+
+        .status-in-progress {
+
+            background: #dbeafe;
+
+            color: #1d4ed8;
+        }
+
+
+        .status-resolved {
+
+            background: #dcfce7;
+
+            color: #166534;
+        }
+
+
+        .status-closed {
+
+            background: #e2e8f0;
+
+            color: #475569;
+        }
+
+
+        .priority-low {
+            color: #64748b;
+        }
+
+
+        .priority-medium {
+            color: #2563eb;
+        }
+
+
+        .priority-high {
+
+            color: #ea580c;
+
+            font-weight: bold;
+        }
+
+
+        .priority-urgent {
+
+            color: #dc2626;
+
+            font-weight: bold;
+        }
+
+
+        .no-data {
+
+            text-align: center;
+
+            padding: 2rem;
+
+            color: #94a3b8;
+        }
+
+
+        /* Modal */
+
+        .modal {
+
+            display: none;
+
+            position: fixed;
+
+            inset: 0;
+
+            background:
+                rgba(15,23,42,0.65);
+
+            z-index: 9999;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 1rem;
+        }
+
+
+        .modal.active {
+            display: flex;
+        }
+
+
+        .modal-content {
+
+            background: white;
+
+            width: 100%;
+
+            max-width: 800px;
+
+            max-height: 92vh;
+
+            overflow-y: auto;
+
+            border-radius: 18px;
+
+            padding: 1.5rem;
+        }
+
+
+        .modal-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            border-bottom:
+                1px solid #e2e8f0;
+
+            padding-bottom: 1rem;
+
+            margin-bottom: 1rem;
+        }
+
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+
+        .close-btn {
+
+            border: none;
+
+            background: #f1f5f9;
+
+            width: 38px;
+
+            height: 38px;
+
+            border-radius: 50%;
+
+            cursor: pointer;
+        }
+
+
+        .info-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            gap: 1rem;
+
+            margin-bottom: 1rem;
+        }
+
+
+        .info-box {
+
+            background: #f8fafc;
+
+            padding: 1rem;
+
+            border-radius: 10px;
+        }
+
+
+        .info-label {
+
+            font-size: 0.8rem;
+
+            color: #64748b;
+
+            margin-bottom: 0.3rem;
+        }
+
+
+        .info-value {
+
+            font-weight: 600;
+        }
+
+
+        .message-box {
+
+            background: #f8fafc;
+
+            border-radius: 12px;
+
+            padding: 1rem;
+
+            line-height: 1.9;
+
+            white-space: pre-wrap;
+
+            margin-bottom: 1rem;
+        }
+
+
+        .reply-area textarea {
+
+            width: 100%;
+
+            min-height: 130px;
+
+            padding: 0.8rem;
+
+            border:
+                1px solid #cbd5e1;
+
+            border-radius: 10px;
+
+            resize: vertical;
+
+            font-family: inherit;
+
+            font-size: 0.95rem;
+        }
+
+
+        .reply-actions {
+
+            display: flex;
+
+            gap: 0.7rem;
+
+            margin-top: 0.8rem;
+
+            flex-wrap: wrap;
+        }
+
+
+        .status-control {
+
+            display: flex;
+
+            gap: 0.7rem;
+
+            align-items: center;
+
+            margin-top: 1rem;
+
+            padding-top: 1rem;
+
+            border-top:
+                1px solid #e2e8f0;
+        }
+
+
+        .status-control select {
+
+            padding: 0.6rem;
+
+            border:
+                1px solid #cbd5e1;
+
+            border-radius: 8px;
+
+            font-family: inherit;
+        }
+
+
+        .existing-reply {
+
+            background: #eff6ff;
+
+            border-right:
+                4px solid #3b82f6;
+
+            padding: 1rem;
+
+            border-radius: 10px;
+
+            margin-bottom: 1rem;
+
+            line-height: 1.9;
+
+            white-space: pre-wrap;
+        }
+
+
+        @media (max-width: 800px) {
+
+            .stats {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+
+        @media (max-width: 500px) {
+
+            body {
+                padding: 0.75rem;
+            }
+
+            .stats {
+
+                grid-template-columns:
+                    1fr;
+            }
+
+            .info-grid {
+
+                grid-template-columns:
+                    1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     آمار
+===================================================== -->
+
+<div class="stats">
+
+    <div class="stat">
+
+        <div class="stat-title">
+            کل تیکت‌ها
+        </div>
+
+        <div
+            class="stat-value"
+            id="totalTickets">
+            0
+        </div>
+
+    </div>
+
+
+    <div class="stat">
+
+        <div class="stat-title">
+            تیکت‌های باز
+        </div>
+
+        <div
+            class="stat-value"
+            id="openTickets">
+            0
+        </div>
+
+    </div>
+
+
+    <div class="stat">
+
+        <div class="stat-title">
+            در حال بررسی
+        </div>
+
+        <div
+            class="stat-value"
+            id="progressTickets">
+            0
+        </div>
+
+    </div>
+
+
+    <div class="stat">
+
+        <div class="stat-title">
+            پاسخ داده شده
+        </div>
+
+        <div
+            class="stat-value"
+            id="resolvedTickets">
+            0
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     لیست تیکت‌ها
+===================================================== -->
+
+<div class="card">
+
+    <div class="header">
+
+        <h2>
+
+            <i
+                class="fas fa-headset"
+                style="color:#3b82f6;">
+            </i>
+
+            پشتیبانی کاربران
+
+        </h2>
+
+
+        <button
+            class="btn btn-secondary"
+            onclick="loadTickets()">
+
+            <i class="fas fa-sync-alt"></i>
+
+            بروزرسانی
+
+        </button>
+
+    </div>
+
+
+    <div class="toolbar">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="جستجو بر اساس موضوع، نام یا ایمیل...">
+
+
+        <select id="statusFilter">
+
+            <option value="">
+                همه وضعیت‌ها
+            </option>
+
+            <option value="open">
+                باز
+            </option>
+
+            <option value="in-progress">
+                در حال بررسی
+            </option>
+
+            <option value="resolved">
+                پاسخ داده شده
+            </option>
+
+            <option value="closed">
+                بسته شده
+            </option>
+
+        </select>
+
+
+        <select id="priorityFilter">
+
+            <option value="">
+                همه اولویت‌ها
+            </option>
+
+            <option value="low">
+                پایین
+            </option>
+
+            <option value="medium">
+                متوسط
+            </option>
+
+            <option value="high">
+                بالا
+            </option>
+
+            <option value="urgent">
+                فوری
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        #
+                    </th>
+
+                    <th>
+                        کاربر
+                    </th>
+
+                    <th>
+                        موضوع
+                    </th>
+
+                    <th>
+                        اولویت
+                    </th>
+
+                    <th>
+                        تاریخ
+                    </th>
+
+                    <th>
+                        وضعیت
+                    </th>
+
+                    <th>
+                        عملیات
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="ticketsBody">
+
+                <tr>
+
+                    <td
+                        colspan="7"
+                        class="no-data">
+
+                        در حال بارگذاری...
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+
+<!-- =====================================================
+     Modal
+===================================================== -->
+
+<div
+    class="modal"
+    id="ticketModal">
+
+    <div class="modal-content">
+
+
+        <div class="modal-header">
+
+            <h3 id="modalTitle">
+                جزئیات تیکت
+            </h3>
+
+
+            <button
+                class="close-btn"
+                onclick="closeModal()">
+
+                <i class="fas fa-times"></i>
+
+            </button>
+
+        </div>
+
+
+        <div id="modalBody"></div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+const API_BASE =
+    '/api';
+
+const token =
+    localStorage.getItem('token');
+
+
+let allTickets = [];
+
+let currentTicket = null;
+
+
+// =====================================================
+// بررسی ورود
+// =====================================================
+
+if (!token) {
+
+    window.location.href =
+        'login.html';
+
+}
+
+
+// =====================================================
+// Escape HTML
+// =====================================================
+
+function escapeHtml(value) {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+        return '';
+    }
+
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+
+// =====================================================
+// متن وضعیت
+// =====================================================
+
+function statusText(status) {
+
+    const map = {
+
+        open: 'باز',
+
+        'in-progress':
+            'در حال بررسی',
+
+        resolved:
+            'پاسخ داده شده',
+
+        closed:
+            'بسته شده'
+
+    };
+
+    return map[status] || status;
+}
+
+
+// =====================================================
+// اولویت
+// =====================================================
+
+function priorityText(priority) {
+
+    const map = {
+
+        low: 'پایین',
+
+        medium: 'متوسط',
+
+        high: 'بالا',
+
+        urgent: 'فوری'
+
+    };
+
+    return map[priority] || priority;
+}
+
+
+// =====================================================
+// کلاس وضعیت
+// =====================================================
+
+function statusClass(status) {
+
+    if (
+        status ===
+        'in-progress'
+    ) {
+        return 'status-in-progress';
+    }
+
+    if (
+        status ===
+        'resolved'
+    ) {
+        return 'status-resolved';
+    }
+
+    if (
+        status ===
+        'closed'
+    ) {
+        return 'status-closed';
+    }
+
+    return 'status-open';
+}
+
+
+// =====================================================
+// آمار
+// =====================================================
+
+function updateStats() {
+
+    document.getElementById(
+        'totalTickets'
+    ).textContent =
+        allTickets.length;
+
+
+    document.getElementById(
+        'openTickets'
+    ).textContent =
+        allTickets.filter(
+            t => t.status === 'open'
+        ).length;
+
+
+    document.getElementById(
+        'progressTickets'
+    ).textContent =
+        allTickets.filter(
+            t => t.status === 'in-progress'
+        ).length;
+
+
+    document.getElementById(
+        'resolvedTickets'
+    ).textContent =
+        allTickets.filter(
+            t => t.status === 'resolved'
+        ).length;
+}
+
+
+// =====================================================
+// فیلتر
+// =====================================================
+
+function getFilteredTickets() {
+
+    const search =
+        document
+            .getElementById('searchInput')
+            .value
+            .trim()
+            .toLowerCase();
+
+
+    const status =
+        document
+            .getElementById('statusFilter')
+            .value;
+
+
+    const priority =
+        document
+            .getElementById('priorityFilter')
+            .value;
+
+
+    return allTickets.filter(ticket => {
+
+        const user =
+            ticket.User || {};
+
+
+        const searchable = [
+
+            ticket.subject,
+
+            ticket.message,
+
+            user.fullName,
+
+            user.email
+
+        ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+
+        const searchMatch =
+            !search ||
+            searchable.includes(search);
+
+
+        const statusMatch =
+            !status ||
+            ticket.status === status;
+
+
+        const priorityMatch =
+            !priority ||
+            ticket.priority === priority;
+
+
+        return (
+            searchMatch &&
+            statusMatch &&
+            priorityMatch
+        );
+
+    });
+}
+
+
+// =====================================================
+// رندر
+// =====================================================
+
+function renderTickets() {
+
+    const tbody =
+        document.getElementById(
+            'ticketsBody'
+        );
+
+
+    const tickets =
+        getFilteredTickets();
+
+
+    if (!tickets.length) {
+
+        tbody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="7"
+                    class="no-data">
+
+                    هیچ تیکتی پیدا نشد.
+
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+    }
+
+
+    tbody.innerHTML =
+        tickets.map(
+            (ticket, index) => {
+
+                const user =
+                    ticket.User || {};
+
+
+                const userName =
+                    user.fullName ||
+                    'کاربر';
+
+
+                const userEmail =
+                    user.email ||
+                    '-';
+
+
+                return `
+
+                    <tr>
+
+                        <td>
+                            ${index + 1}
+                        </td>
+
+
+                        <td>
+
+                            <strong>
+                                ${escapeHtml(userName)}
+                            </strong>
+
+                            <br>
+
+                            <small
+                                style="color:#64748b;">
+
+                                ${escapeHtml(userEmail)}
+
+                            </small>
+
+                        </td>
+
+
+                        <td>
+
+                            <strong>
+                                ${escapeHtml(ticket.subject)}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            <span
+                                class="priority-${escapeHtml(ticket.priority)}">
+
+                                ${priorityText(ticket.priority)}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            ${
+                                ticket.createdAt
+                                    ? new Date(
+                                        ticket.createdAt
+                                    ).toLocaleDateString(
+                                        'fa-IR'
+                                    )
+                                    : '-'
+                            }
+
+                        </td>
+
+
+                        <td>
+
+                            <span
+                                class="badge ${statusClass(ticket.status)}">
+
+                                ${statusText(ticket.status)}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            <button
+                                class="btn btn-primary"
+                                onclick="openTicket('${ticket.id}')">
+
+                                <i class="fas fa-eye"></i>
+
+                                مشاهده و پاسخ
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }
+        ).join('');
+}
+
+
+// =====================================================
+// دریافت همه تیکت‌ها
+// =====================================================
+
+async function loadTickets() {
+
+    const tbody =
+        document.getElementById(
+            'ticketsBody'
+        );
+
+
+    tbody.innerHTML = `
+
+        <tr>
+
+            <td
+                colspan="7"
+                class="no-data">
+
+                <i class="fas fa-spinner fa-spin"></i>
+
+                در حال دریافت تیکت‌ها...
+
+            </td>
+
+        </tr>
+
+    `;
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE}/support`,
+                {
+                    headers: {
+                        'Authorization':
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                'خطا در دریافت تیکت‌ها'
+            );
+
+        }
+
+
+        allTickets =
+            Array.isArray(data)
+                ? data
+                : [];
+
+
+        updateStats();
+
+        renderTickets();
+
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        tbody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="7"
+                    class="no-data"
+                    style="color:#ef4444;">
+
+                    ❌
+                    ${escapeHtml(error.message)}
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+}
+
+
+// =====================================================
+// باز کردن تیکت
+// =====================================================
+
+async function openTicket(ticketId) {
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE}/support/${ticketId}`,
+                {
+                    headers: {
+                        'Authorization':
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+
+        const ticket =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                ticket.message ||
+                'خطا در دریافت تیکت'
+            );
+
+        }
+
+
+        currentTicket =
+            ticket;
+
+
+        const user =
+            ticket.User || {};
+
+
+        const existingReply =
+            ticket.adminReply &&
+            ticket.adminReply.trim();
+
+
+        document.getElementById(
+            'modalTitle'
+        ).textContent =
+            ticket.subject;
+
+
+        document.getElementById(
+            'modalBody'
+        ).innerHTML = `
+
+            <div class="info-grid">
+
+
+                <div class="info-box">
+
+                    <div class="info-label">
+                        نام کاربر
+                    </div>
+
+                    <div class="info-value">
+
+                        ${escapeHtml(
+                            user.fullName ||
+                            'کاربر'
+                        )}
+
+                    </div>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <div class="info-label">
+                        ایمیل
+                    </div>
+
+                    <div class="info-value">
+
+                        ${escapeHtml(
+                            user.email ||
+                            '-'
+                        )}
+
+                    </div>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <div class="info-label">
+                        اولویت
+                    </div>
+
+                    <div class="info-value">
+
+                        ${priorityText(
+                            ticket.priority
+                        )}
+
+                    </div>
+
+                </div>
+
+
+                <div class="info-box">
+
+                    <div class="info-label">
+                        وضعیت
+                    </div>
+
+                    <div>
+
+                        <span
+                            class="badge ${statusClass(ticket.status)}">
+
+                            ${statusText(
+                                ticket.status
+                            )}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <div>
+
+                <strong>
+                    پیام کاربر:
+                </strong>
+
+            </div>
+
+
+            <div class="message-box">
+
+                ${escapeHtml(
+                    ticket.message
+                )}
+
+            </div>
+
+
+            ${
+                existingReply
+                    ? `
+
+                        <div>
+
+                            <strong>
+                                پاسخ قبلی ادمین:
+                            </strong>
+
+                        </div>
+
+                        <div class="existing-reply">
+
+                            ${escapeHtml(
+                                ticket.adminReply
+                            )}
+
+                        </div>
+
+                    `
+                    : ''
+            }
+
+
+            <div class="reply-area">
+
+                <label>
+
+                    <strong>
+                        پاسخ به کاربر
+                    </strong>
+
+                </label>
+
+                <br><br>
+
+                <textarea
+                    id="replyText"
+                    placeholder="پاسخ خود را برای کاربر بنویسید...">${existingReply
+                        ? escapeHtml(ticket.adminReply)
+                        : ''
+                    }</textarea>
+
+
+                <div class="reply-actions">
+
+                    <button
+                        class="btn btn-success"
+                        onclick="sendReply()">
+
+                        <i class="fas fa-paper-plane"></i>
+
+                        ارسال پاسخ به کاربر
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="status-control">
+
+                <strong>
+                    تغییر وضعیت:
+                </strong>
+
+
+                <select id="ticketStatus">
+
+                    <option
+                        value="open"
+                        ${ticket.status === 'open'
+                            ? 'selected'
+                            : ''}>
+
+                        باز
+
+                    </option>
+
+
+                    <option
+                        value="in-progress"
+                        ${ticket.status === 'in-progress'
+                            ? 'selected'
+                            : ''}>
+
+                        در حال بررسی
+
+                    </option>
+
+
+                    <option
+                        value="resolved"
+                        ${ticket.status === 'resolved'
+                            ? 'selected'
+                            : ''}>
+
+                        پاسخ داده شده
+
+                    </option>
+
+
+                    <option
+                        value="closed"
+                        ${ticket.status === 'closed'
+                            ? 'selected'
+                            : ''}>
+
+                        بسته شده
+
+                    </option>
+
+                </select>
+
+
+                <button
+                    class="btn btn-primary"
+                    onclick="changeStatus()">
+
+                    ذخیره وضعیت
+
+                </button>
+
+            </div>
+
+        `;
+
+
+        document
+            .getElementById('ticketModal')
+            .classList.add('active');
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            '❌ ' +
+            error.message
+        );
+
+    }
+}
+
+
+// =====================================================
+// ارسال پاسخ ادمین
+// =====================================================
+
+async function sendReply() {
+
+    if (!currentTicket) {
+
+        return;
+
+    }
+
+
+    const textarea =
+        document.getElementById(
+            'replyText'
+        );
+
+
+    const reply =
+        textarea.value.trim();
+
+
+    if (!reply) {
+
+        alert(
+            'لطفاً متن پاسخ را وارد کنید.'
+        );
+
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE}/support/${currentTicket.id}/reply`,
+                {
+                    method: 'PUT',
+
+                    headers: {
+
+                        'Content-Type':
+                            'application/json',
+
+                        'Authorization':
+                            `Bearer ${token}`
+
+                    },
+
+                    body: JSON.stringify({
+                        reply
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                'خطا در ارسال پاسخ'
+            );
+
+        }
+
+
+        alert(
+            '✅ پاسخ با موفقیت برای کاربر ارسال شد.'
+        );
+
+
+        currentTicket =
+            data.ticket;
+
+
+        await loadTickets();
+
+
+        openTicket(
+            currentTicket.id
+        );
+
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        alert(
+            '❌ ' +
+            error.message
+        );
+
+    }
+}
+
+
+// =====================================================
+// تغییر وضعیت
+// =====================================================
+
+async function changeStatus() {
+
+    if (!currentTicket) {
+
+        return;
+
+    }
+
+
+    const status =
+        document.getElementById(
+            'ticketStatus'
+        ).value;
+
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE}/support/${currentTicket.id}/status`,
+                {
+                    method: 'PUT',
+
+                    headers: {
+
+                        'Content-Type':
+                            'application/json',
+
+                        'Authorization':
+                            `Bearer ${token}`
+
+                    },
+
+                    body: JSON.stringify({
+                        status
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.message ||
+                'خطا در تغییر وضعیت'
+            );
+
+        }
+
+
+        alert(
+            '✅ وضعیت تیکت تغییر کرد.'
+        );
+
+
+        currentTicket =
+            data.ticket;
+
+
+        await loadTickets();
+
+
+        openTicket(
+            currentTicket.id
+        );
+
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        alert(
+            '❌ ' +
+            error.message
+        );
+
+    }
+}
+
+
+// =====================================================
+// بستن Modal
+// =====================================================
+
+function closeModal() {
+
+    document
+        .getElementById('ticketModal')
+        .classList.remove('active');
+
+}
+
+
+// =====================================================
+// کلیک بیرون Modal
+// =====================================================
+
+document
+    .getElementById('ticketModal')
+    .addEventListener(
+        'click',
+        function(event) {
+
+            if (
+                event.target === this
+            ) {
+
+                closeModal();
+
+            }
+
+        }
+    );
+
+
+// =====================================================
+// جستجو
+// =====================================================
+
+document
+    .getElementById('searchInput')
+    .addEventListener(
+        'input',
+        renderTickets
+    );
+
+
+document
+    .getElementById('statusFilter')
+    .addEventListener(
+        'change',
+        renderTickets
+    );
+
+
+document
+    .getElementById('priorityFilter')
+    .addEventListener(
+        'change',
+        renderTickets
+    );
+
+
+// =====================================================
+// بارگذاری اولیه
+// =====================================================
+
+document.addEventListener(
+    'DOMContentLoaded',
+    loadTickets
+);
+
+
+// =====================================================
+// بروزرسانی خودکار هر 30 ثانیه
+// =====================================================
+
+setInterval(
+    loadTickets,
+    30000
+);
+
+</script>
+
+</body>
+
+</html>

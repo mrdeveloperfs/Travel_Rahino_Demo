@@ -1,0 +1,725 @@
+<!-- pages/admin/settings.html - فایل را جایگزین کنید -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تنظیمات پیشرفته</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Vazirmatn', sans-serif; 
+            background: #f0f2f5; 
+            padding: 1.5rem; 
+            color: #1a1a2e;
+        }
+
+        /* تب‌ها */
+        .tabs-container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .tabs-nav {
+            display: flex;
+            flex-wrap: wrap;
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #64748b;
+            white-space: nowrap;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover { color: var(--primary); background: rgba(59,130,246,0.05); }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-btn i { font-size: 1.1rem; }
+
+        .tab-content {
+            display: none;
+            padding: 1.5rem;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* کارت تنظیمات */
+        .settings-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .settings-card h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: #1a1a2e;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.65rem 0.8rem;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-save:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .toggle-row:last-child { border-bottom: none; }
+
+        .toggle-info h5 {
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .toggle-info small {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+
+        .api-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .api-status.connected {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .api-status.disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .test-connection-btn {
+            background: transparent;
+            border: 1px solid #3b82f6;
+            color: #3b82f6;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .test-connection-btn:hover {
+            background: #3b82f6;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="tabs-container">
+    <!-- ناوبری تب‌ها -->
+    <div class="tabs-nav">
+            <button class="tab-btn" onclick="switchTab('about')"><i class="fas fa-info-circle"></i> درباره راهینو</button>
+        <button class="tab-btn active" onclick="switchTab('general')">
+            <i class="fas fa-cog"></i> عمومی
+        </button>
+        <button class="tab-btn" onclick="switchTab('tour')">
+            <i class="fas fa-umbrella-beach"></i> تور
+        </button>
+        <button class="tab-btn" onclick="switchTab('transport')">
+            <i class="fas fa-plane"></i> وسایل نقلیه
+        </button>
+        <button class="tab-btn" onclick="switchTab('leader')">
+            <i class="fas fa-user-tie"></i> تور لیدر
+        </button>
+        <button class="tab-btn" onclick="switchTab('api')">
+            <i class="fas fa-plug"></i> API ها
+        </button>
+        <button class="tab-btn" onclick="switchTab('rating')">
+            <i class="fas fa-star"></i> امتیازدهی
+        </button>
+        <button class="tab-btn" onclick="switchTab('buddy')">
+            <i class="fas fa-users"></i> همسفر
+        </button>
+    </div>
+
+    <!-- تب عمومی -->
+    <div class="tab-content" id="tab-about">
+      <div class="settings-card"><h4><i class="fas fa-info-circle"></i> محتوای بخش درباره راهینو</h4>
+        <div class="form-grid">
+          <div class="form-group"><label>عنوان</label><input id="aboutTitle" type="text"></div>
+          <div class="form-group"><label>زیرعنوان</label><input id="aboutSubtitle" type="text"></div>
+          <div class="form-group" style="grid-column:1/-1"><label>توضیحات</label><textarea id="aboutDescription" rows="5"></textarea></div>
+          <div class="form-group" style="grid-column:1/-1"><label>ویژگی‌ها (هر مورد در یک خط)</label><textarea id="aboutFeatures" rows="4"></textarea></div>
+          <div class="form-group"><label>تصویر درباره راهینو</label><input id="aboutImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><img id="aboutImagePreview" style="max-width:240px;max-height:140px;object-fit:cover;border-radius:10px;display:none"></div>
+        </div><button class="btn-save" onclick="saveAboutSettings()"><i class="fas fa-save"></i> ذخیره بخش درباره راهینو</button><p id="aboutMessage" role="status"></p>
+      </div>
+    </div>
+    <div class="tab-content active" id="tab-general">
+        <div class="settings-card">
+            <h4><i class="fas fa-globe"></i> اطلاعات سایت</h4>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>نام سایت</label>
+                    <input type="text" id="siteName" value="تراولا">
+                </div>
+                <div class="form-group">
+                    <label>آدرس سایت</label>
+                    <input type="text" id="siteUrl" value="https://travela.com">
+                </div>
+                <div class="form-group">
+                    <label>ایمیل ادمین</label>
+                    <input type="email" id="adminEmail" value="admin@travela.com">
+                </div>
+                <div class="form-group">
+                    <label>شماره تماس پشتیبانی</label>
+                    <input type="text" id="supportPhone" value="۰۲۱-۴۴۴۴۵۵۵۵">
+                </div>
+                <div class="form-group">
+                    <label>واحد پول</label>
+                    <select id="currency">
+                        <option value="USD">دلار ($)</option>
+                        <option value="EUR">یورو (€)</option>
+                        <option value="IRR">ریال (﷼)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>زبان سایت</label>
+                    <select id="language">
+                        <option value="fa">فارسی</option>
+                        <option value="en">انگلیسی</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-save" onclick="saveSettings('general')">
+                <i class="fas fa-save"></i> ذخیره تنظیمات عمومی
+            </button>
+        </div>
+    </div>
+
+    <!-- تب تور -->
+    <div class="tab-content" id="tab-tour">
+        <div class="settings-card">
+            <h4><i class="fas fa-umbrella-beach"></i> تنظیمات تور</h4>
+            
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>پرداخت کامل برای ثبت‌نام</h5>
+                    <small>اگر غیرفعال باشد، امکان پرداخت بیعانه فعال می‌شود</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="fullPaymentRequired" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="form-grid" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>درصد بیعانه (در صورت فعال بودن)</label>
+                    <input type="number" id="depositPercent" value="30" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label>حداکثر زمان پرداخت کامل (ساعت قبل از حرکت)</label>
+                    <input type="number" id="fullPaymentDeadline" value="72">
+                </div>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>رزرو هتل خارج از تور توسط کاربران</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="allowHotelBooking" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>رزرو وسیله نقلیه خارج از تور توسط کاربران</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="allowTransportBooking" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>امکان لغو تور</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="cancellationEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="form-grid" style="margin-top: 1rem;">
+                <div class="form-group">
+                    <label>ساعات قبل از حرکت برای لغو</label>
+                    <input type="number" id="cancellationHours" value="48">
+                </div>
+                <div class="form-group">
+                    <label>درصد کسر از مبلغ پرداختی</label>
+                    <input type="number" id="cancellationFee" value="10" min="0" max="100">
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="saveSettings('tour')">
+                <i class="fas fa-save"></i> ذخیره تنظیمات تور
+            </button>
+        </div>
+    </div>
+
+    <!-- تب وسایل نقلیه -->
+    <div class="tab-content" id="tab-transport">
+        <div class="settings-card">
+            <h4><i class="fas fa-plane"></i> تنظیمات وسایل نقلیه</h4>
+            
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>فعال بودن ثبت هواپیما</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="transportPlaneEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>فعال بودن ثبت قطار</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="transportTrainEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>فعال بودن ثبت اتوبوس</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="transportBusEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>فعال بودن ثبت سواری</h5>
+                    <small>رانندگان می‌توانند درخواست آماده خدمت دهند</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="transportCarEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <button class="btn-save" onclick="saveSettings('transport')">
+                <i class="fas fa-save"></i> ذخیره تنظیمات وسایل نقلیه
+            </button>
+        </div>
+    </div>
+
+    <!-- تب تور لیدر -->
+    <div class="tab-content" id="tab-leader">
+        <div class="settings-card">
+            <h4><i class="fas fa-user-tie"></i> تنظیمات تور لیدر</h4>
+            
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>امکان ثبت درخواست تور لیدری</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="leaderRegistrationEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>امکان ایجاد تور گروهی توسط تورلیدر تأیید شده</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="leaderGroupTourEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>درصد کمیسیون تورلیدر از تور گروهی</label>
+                <input type="number" id="leaderCommission" value="15" min="0" max="100">
+            </div>
+
+            <button class="btn-save" onclick="saveSettings('leader')">
+                <i class="fas fa-save"></i> ذخیره تنظیمات تور لیدر
+            </button>
+        </div>
+    </div>
+
+    <!-- تب API ها -->
+    <div class="tab-content" id="tab-api">
+        <div class="settings-card">
+            <h4><i class="fas fa-plug"></i> مدیریت API های خارجی</h4>
+            
+            <!-- API هواپیما -->
+            <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h5><i class="fas fa-plane"></i> API پروازها</h5>
+                    <span class="api-status disconnected" id="apiPlaneStatus">
+                        <i class="fas fa-circle"></i> قطع
+                    </span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>آدرس API</label>
+                        <input type="text" id="apiPlaneUrl" placeholder="https://api.example.com/flights">
+                    </div>
+                    <div class="form-group">
+                        <label>کلید API</label>
+                        <input type="text" id="apiPlaneKey" placeholder="sk-...">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                    <button class="test-connection-btn" onclick="testApiConnection('plane')">
+                        <i class="fas fa-sync-alt"></i> تست اتصال
+                    </button>
+                    <label class="toggle-switch" style="margin-right: auto;">
+                        <input type="checkbox" id="apiPlaneEnabled">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- API قطار -->
+            <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h5><i class="fas fa-train"></i> API قطارها</h5>
+                    <span class="api-status disconnected" id="apiTrainStatus">
+                        <i class="fas fa-circle"></i> قطع
+                    </span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>آدرس API</label>
+                        <input type="text" id="apiTrainUrl" placeholder="https://api.example.com/trains">
+                    </div>
+                    <div class="form-group">
+                        <label>کلید API</label>
+                        <input type="text" id="apiTrainKey" placeholder="sk-...">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                    <button class="test-connection-btn" onclick="testApiConnection('train')">
+                        <i class="fas fa-sync-alt"></i> تست اتصال
+                    </button>
+                    <label class="toggle-switch" style="margin-right: auto;">
+                        <input type="checkbox" id="apiTrainEnabled">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- API اتوبوس -->
+            <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h5><i class="fas fa-bus"></i> API اتوبوس‌ها</h5>
+                    <span class="api-status disconnected" id="apiBusStatus">
+                        <i class="fas fa-circle"></i> قطع
+                    </span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>آدرس API</label>
+                        <input type="text" id="apiBusUrl" placeholder="https://api.example.com/buses">
+                    </div>
+                    <div class="form-group">
+                        <label>کلید API</label>
+                        <input type="text" id="apiBusKey" placeholder="sk-...">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                    <button class="test-connection-btn" onclick="testApiConnection('bus')">
+                        <i class="fas fa-sync-alt"></i> تست اتصال
+                    </button>
+                    <label class="toggle-switch" style="margin-right: auto;">
+                        <input type="checkbox" id="apiBusEnabled">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- API سواری -->
+            <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h5><i class="fas fa-car"></i> API سواری</h5>
+                    <span class="api-status disconnected" id="apiCarStatus">
+                        <i class="fas fa-circle"></i> قطع
+                    </span>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>آدرس API</label>
+                        <input type="text" id="apiCarUrl" placeholder="https://api.example.com/cars">
+                    </div>
+                    <div class="form-group">
+                        <label>کلید API</label>
+                        <input type="text" id="apiCarKey" placeholder="sk-...">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                    <button class="test-connection-btn" onclick="testApiConnection('car')">
+                        <i class="fas fa-sync-alt"></i> تست اتصال
+                    </button>
+                    <label class="toggle-switch" style="margin-right: auto;">
+                        <input type="checkbox" id="apiCarEnabled">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="saveSettings('api')">
+                <i class="fas fa-save"></i> ذخیره تنظیمات API
+            </button>
+        </div>
+    </div>
+
+    <!-- تب امتیازدهی -->
+    <div class="tab-content" id="tab-rating">
+        <div class="settings-card">
+            <h4><i class="fas fa-star"></i> تنظیمات امتیازدهی و نظرسنجی</h4>
+            
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>نمایش امتیازات تور</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="ratingTourEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>نمایش امتیازات هتل</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="ratingHotelEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>نمایش امتیازات تورلیدر</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="ratingLeaderEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>تعداد لایک برای هر ستاره</label>
+                <input type="number" id="likesPerStar" value="1000" min="1">
+            </div>
+
+            <button class="btn-save" onclick="saveSettings('rating')">
+                <i class="fas fa-save"></i> ذخیره تنظیمات امتیازدهی
+            </button>
+        </div>
+    </div>
+
+    <!-- تب همسفر -->
+    <div class="tab-content" id="tab-buddy">
+        <div class="settings-card">
+            <h4><i class="fas fa-users"></i> تنظیمات همسفریابی</h4>
+            
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>فعال بودن امکان همسفریابی</h5>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="buddyEnabled" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="toggle-row">
+                <div class="toggle-info">
+                    <h5>همسفریابی پولی</h5>
+                    <small>کاربر برای فعال‌سازی همسفریابی باید هزینه پرداخت کند</small>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="buddyPaidEnabled">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>هزینه همسفریابی (در صورت پولی بودن)</label>
+                <input type="number" id="buddyFee" value="5" min="0">
+            </div>
+
+            <button class="btn-save" onclick="saveSettings('buddy')">
+                <i class="fas fa-save"></i> ذخیره تنظیمات همسفر
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_BASE='/api';
+const token=localStorage.getItem('token');
+function authHeaders(extra={}){return {...extra,Authorization:'Bearer '+(token||'')}}
+function switchTab(tabName){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));const btn=document.querySelector(`[onclick="switchTab('${tabName}')"]`);if(btn)btn.classList.add('active');const tab=document.getElementById('tab-'+tabName);if(tab)tab.classList.add('active');}
+async function apiJson(url,options={}){const res=await fetch(url,{...options,headers:authHeaders({'Content-Type':'application/json',...(options.headers||{})})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.message||'درخواست ناموفق بود');return data;}
+async function loadAboutSettings(){try{const d=await apiJson(API_BASE+'/engagement/about',{headers:{}});document.getElementById('aboutTitle').value=d.title||'';document.getElementById('aboutSubtitle').value=d.subtitle||'';document.getElementById('aboutDescription').value=d.description||'';document.getElementById('aboutFeatures').value=(d.features||[]).join('\n');if(d.image){const img=document.getElementById('aboutImagePreview');img.src=d.image.startsWith('http')?d.image:window.location.origin+d.image;img.style.display='block';}}catch(e){console.warn(e)}}
+async function saveAboutSettings(){const msg=document.getElementById('aboutMessage');msg.textContent='در حال ذخیره...';const fd=new FormData();fd.append('title',document.getElementById('aboutTitle').value);fd.append('subtitle',document.getElementById('aboutSubtitle').value);fd.append('description',document.getElementById('aboutDescription').value);fd.append('features',document.getElementById('aboutFeatures').value);const file=document.getElementById('aboutImageFile').files[0];if(file)fd.append('image',file);try{const res=await fetch(API_BASE+'/engagement/about',{method:'PUT',headers:{Authorization:'Bearer '+token},body:fd});const d=await res.json();if(!res.ok)throw new Error(d.message||'ذخیره ناموفق بود');msg.textContent='ذخیره شد.';alert('بخش درباره راهینو ذخیره شد.');}catch(e){msg.textContent=e.message;alert(e.message)}}
+async function saveSettings(section){const data={};document.querySelectorAll(`#tab-${section} input, #tab-${section} select, #tab-${section} textarea`).forEach(el=>{if(!el.id)return;if(el.type==='file')return;data[el.id]=el.type==='checkbox'?el.checked:el.value});try{await apiJson(API_BASE+'/engagement/settings/'+encodeURIComponent(section),{method:'PUT',body:JSON.stringify(data)});alert('تنظیمات این بخش در دیتابیس ذخیره شد.');}catch(e){alert('ذخیره تنظیمات ناموفق بود: '+e.message)}}
+async function loadSettings(section){try{const d=await apiJson(API_BASE+'/engagement/settings/'+encodeURIComponent(section));Object.entries(d||{}).forEach(([id,value])=>{const el=document.getElementById(id);if(!el)return;if(el.type==='checkbox')el.checked=Boolean(value);else if(el.type!=='file')el.value=value;});}catch(e){console.warn(e)}}
+async function testApiConnection(type){const p=type.charAt(0).toUpperCase()+type.slice(1),url=document.getElementById('api'+p+'Url')?.value,key=document.getElementById('api'+p+'Key')?.value,status=document.getElementById('api'+p+'Status');if(!url||!key){alert('آدرس و کلید API را وارد کنید.');return;}try{new URL(url);if(status){status.textContent='تنظیمات کامل است؛ اتصال واقعی فقط پس از پیکربندی سرویس سمت سرور قابل تأیید است.';status.className='api-status disconnected';}alert('آدرس از نظر ساختار معتبر است. برای امنیت، کلید API نباید در مرورگر ذخیره شود؛ اتصال واقعی نیازمند آداپتور سمت سرور برای سرویس موردنظر است.');}catch(e){alert('آدرس API معتبر نیست.')}}
+document.addEventListener('DOMContentLoaded',()=>{loadAboutSettings();['general','tour','transport','leader','api','rating','buddy'].forEach(loadSettings);});
+</script>
+</body>
+</html>

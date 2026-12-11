@@ -1,0 +1,3429 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت تورها 🏖️</title>
+
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/dist/font-face.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --tour-color: #8b5cf6;
+            --draft: #94a3b8;
+            --hidden: #6b7280;
+            --published: #10b981;
+            --paused: #f59e0b;
+            --completed: #3b82f6;
+            --cancelled: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: #f0f2f5;
+            padding: 1.5rem;
+            color: #1a1a2e;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .page-header h2 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-tour {
+            background: var(--tour-color);
+            color: #fff;
+        }
+
+        .btn-tour:hover {
+            background: #7c3aed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #e2e8f0;
+            color: #64748b;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--tour-color);
+            color: var(--tour-color);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .toolbar {
+            background: #fff;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .toolbar-left,
+        .toolbar-right {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.9rem;
+            width: 250px;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--tour-color);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.9rem;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .add-form-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, margin 0.5s ease;
+            background: #fff;
+            border-radius: 16px;
+            margin-bottom: 0;
+        }
+
+        .add-form-container.open {
+            max-height: 4000px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-form-inner {
+            padding: 0 1.5rem;
+        }
+
+        .add-form-container.open .add-form-inner {
+            padding: 1.5rem;
+        }
+
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-grid.col-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.65rem 0.8rem;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 0.9rem;
+            background: #fafafa;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--tour-color);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+            background: #fff;
+        }
+
+        .form-group input[readonly] {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .conditional-section {
+            display: none;
+            border: 2px dashed #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            background: #fafafa;
+        }
+
+        .conditional-section.active {
+            display: block;
+        }
+
+        .conditional-section h5 {
+            margin-bottom: 1rem;
+            color: var(--tour-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .customize-checks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .customize-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            user-select: none;
+            background: #fff;
+        }
+
+        .customize-chip:hover {
+            border-color: var(--tour-color);
+        }
+
+        .customize-chip.selected {
+            background: var(--tour-color);
+            color: #fff;
+            border-color: var(--tour-color);
+        }
+
+        .customize-chip input {
+            display: none;
+        }
+
+        .final-price-box {
+            background: linear-gradient(135deg, #ede9fe, #fae8ff);
+            border: 2px solid var(--tour-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .final-price-box h3 {
+            color: var(--tour-color);
+            font-size: 1.3rem;
+        }
+
+        .final-price-box .price {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #5b21b6;
+        }
+
+        .resource-status {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 0.15rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1400px;
+        }
+
+        thead th {
+            background: #f8fafc;
+            padding: 0.7rem 0.5rem;
+            text-align: right;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #64748b;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 0.7rem 0.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+        }
+
+        tbody tr {
+            transition: all 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .status-draft {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .status-hidden {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .status-published {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-paused {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-cancelled {
+            background: #fecaca;
+            color: #7f1d1d;
+        }
+
+        .tour-type-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .type-closed {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+
+        .type-semi {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .type-leader {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.2rem;
+            align-items: center;
+        }
+
+        .btn-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon.edit {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .btn-icon.edit:hover {
+            background: #f59e0b;
+            color: #fff;
+        }
+
+        .btn-icon.delete {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-icon.delete:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .mini-stat {
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .mini-stat .val {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .mini-stat .lbl {
+            color: #94a3b8;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: modalIn 0.3s ease;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            z-index: 2000;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        @media (max-width: 768px) {
+            .form-grid,
+            .form-grid.col-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ==================== هدر ==================== -->
+<div class="page-header">
+    <h2>
+        <i class="fas fa-umbrella-beach" style="color: var(--tour-color);"></i>
+        مدیریت تورها
+    </h2>
+
+    <div class="header-actions">
+        <button class="btn btn-outline btn-sm" onclick="loadTours()">
+            <i class="fas fa-sync-alt"></i>
+            بروزرسانی
+        </button>
+
+        <button class="btn btn-tour" onclick="toggleAddForm()">
+            <i class="fas fa-plus"></i>
+            افزودن تور
+        </button>
+    </div>
+</div>
+
+<!-- ==================== فرم ==================== -->
+<div class="add-form-container" id="addFormContainer">
+
+    <div class="add-form-inner">
+
+        <div class="form-header">
+            <h3>
+                <i class="fas fa-umbrella-beach" style="color:var(--tour-color);"></i>
+                <span id="formTitle">ثبت تور جدید</span>
+            </h3>
+
+            <button class="btn btn-outline btn-sm" onclick="toggleAddForm()">
+                <i class="fas fa-times"></i>
+                بستن
+            </button>
+        </div>
+
+        <form id="tourForm">
+
+            <input type="hidden" id="tourId" value="">
+
+            <div class="form-group" style="margin:1rem 0;">
+                <label for="tourImage">عکس اصلی تور (اختیاری)</label>
+                <input type="file" id="tourImage" accept="image/jpeg,image/png,image/webp,image/gif">
+                <img id="tourImagePreview" alt="پیش‌نمایش عکس تور" style="display:none;max-width:320px;max-height:200px;object-fit:cover;border-radius:12px;margin-top:10px;">
+                <small>فرمت JPG، PNG، WEBP یا GIF؛ حداکثر ۵ مگابایت</small>
+            </div>
+
+            <!-- اطلاعات پایه -->
+            <div class="form-grid col-3">
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-map-marker-alt"></i>
+                        مبدأ
+                    </label>
+
+                    <input
+                        type="text"
+                        id="tourOrigin"
+                        placeholder="مثلاً: تهران"
+                        required
+                        oninput="generateTitle()"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-map-pin"></i>
+                        مقصد
+                    </label>
+
+                    <input
+                        type="text"
+                        id="tourDestination"
+                        placeholder="مثلاً: استانبول"
+                        required
+                        oninput="generateTitle()"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-layer-group"></i>
+                        دسته‌بندی
+                    </label>
+
+                    <select id="tourCategory" onchange="generateTitle()" required>
+                        <option value="">انتخاب کنید</option>
+                        <option value="تفریحی">تفریحی</option>
+                        <option value="طبیعت‌گردی">طبیعت‌گردی</option>
+                        <option value="تاریخی">تاریخی</option>
+                        <option value="فرهنگی">فرهنگی</option>
+                        <option value="ماجراجویی">ماجراجویی</option>
+                        <option value="زیارتی">زیارتی</option>
+                        <option value="ورزشی">ورزشی</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- عنوان -->
+            <div class="form-group" style="margin-top:1rem;">
+
+                <label>
+                    <i class="fas fa-heading"></i>
+                    عنوان تور
+                    <small style="color:#94a3b8;">
+                        (خودکار ساخته می‌شود)
+                    </small>
+                </label>
+
+                <input
+                    type="text"
+                    id="tourTitle"
+                    readonly
+                    placeholder="عنوان تور به صورت خودکار ساخته می‌شود..."
+                >
+
+            </div>
+
+            <!-- نوع و تاریخ -->
+            <div class="form-grid col-3" style="margin-top:1rem;">
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-suitcase"></i>
+                        نوع تور
+                    </label>
+
+                    <select id="tourType" onchange="handleTourTypeChange()" required>
+                        <option value="">انتخاب کنید</option>
+                        <option value="closed-package">پکیج بسته</option>
+                        <option value="semi-closed">پکیج نیمه‌بسته</option>
+                        <option value="leader-group">لیدری-گروهی</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-calendar-alt"></i>
+                        تاریخ شروع
+                    </label>
+
+                    <input type="date" id="tourStartDate" required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-calendar-check"></i>
+                        تاریخ پایان
+                    </label>
+
+                    <input type="date" id="tourEndDate" required>
+
+                </div>
+
+            </div>
+
+            <!-- قیمت و ظرفیت -->
+            <div class="form-grid col-3" style="margin-top:1rem;">
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-dollar-sign"></i>
+                        قیمت هر نفر ($)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="tourPrice"
+                        placeholder="قیمت پایه"
+                        required
+                        oninput="calculateFinalPrice()"
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-child"></i>
+                        تخفیف خردسال
+                    </label>
+
+                    <select id="childDiscount">
+                        <option value="true" selected>بله</option>
+                        <option value="false">خیر</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-users"></i>
+                        حداکثر ظرفیت
+                    </label>
+
+                    <input
+                        type="number"
+                        id="tourMaxCapacity"
+                        value="10"
+                        min="1"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+            <!-- نیمه بسته -->
+            <div class="conditional-section" id="semiClosedSection">
+
+                <h5>
+                    <i class="fas fa-edit"></i>
+                    موارد قابل شخصی‌سازی توسط مسافر
+                </h5>
+
+                <div class="customize-checks" id="customizeChecks">
+
+                    <label class="customize-chip">
+                        <input type="checkbox" value="hotel">
+                        <i class="fas fa-hotel"></i>
+                        هتل
+                    </label>
+
+                    <label class="customize-chip">
+                        <input type="checkbox" value="transport">
+                        <i class="fas fa-plane"></i>
+                        وسیله نقلیه
+                    </label>
+
+                    <label class="customize-chip">
+                        <input type="checkbox" value="insurance">
+                        <i class="fas fa-shield-alt"></i>
+                        بیمه
+                    </label>
+
+                    <label class="customize-chip">
+                        <input type="checkbox" value="buddy">
+                        <i class="fas fa-users"></i>
+                        همسفر
+                    </label>
+
+                </div>
+
+            </div>
+
+            <!-- لیدری -->
+            <div class="conditional-section" id="leaderGroupSection">
+
+                <h5>
+                    <i class="fas fa-user-tie"></i>
+                    تنظیمات تور لیدری-گروهی
+                </h5>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            حداقل ظرفیت
+                        </label>
+
+                        <input
+                            type="number"
+                            id="minCapacity"
+                            value="5"
+                            min="1"
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>
+                            انتخاب تورلیدرها
+                        </label>
+
+                        <select id="tourLeaders" multiple style="height:100px;">
+                            <option value="">
+                                در حال بارگذاری...
+                            </option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- وسیله نقلیه -->
+            <div class="form-grid" style="margin-top:1rem;">
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-plane"></i>
+                        نوع وسیله نقلیه
+                    </label>
+
+                    <select id="transportType" onchange="loadTransportOptions()">
+                        <option value="none">ندارد</option>
+                        <option value="plane">هواپیما</option>
+                        <option value="train">قطار</option>
+                        <option value="bus">اتوبوس</option>
+                        <option value="car">سواری</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-list"></i>
+                        انتخاب وسیله نقلیه
+                    </label>
+
+                    <select id="transportSelect">
+                        <option value="">ابتدا نوع را انتخاب کنید</option>
+                    </select>
+
+                    <small class="resource-status" id="transportStatus">
+                        وسیله نقلیه تأییدشده از دیتابیس نمایش داده می‌شود.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <!-- هتل و بیمه -->
+            <div class="form-grid" style="margin-top:1rem;">
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-hotel"></i>
+                        انتخاب هتل
+                    </label>
+
+                    <select id="tourHotel">
+                        <option value="">انتخاب هتل</option>
+                    </select>
+
+                    <small class="resource-status" id="hotelStatus">
+                        در حال بارگذاری هتل‌ها...
+                    </small>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-shield-alt"></i>
+                        انتخاب بیمه
+                    </label>
+
+                    <select id="tourInsurance">
+                        <option value="">انتخاب بیمه</option>
+                    </select>
+
+                    <small class="resource-status" id="insuranceStatus">
+                        در حال بارگذاری بیمه‌ها...
+                    </small>
+
+                </div>
+
+            </div>
+
+            <!-- تنظیمات لغو -->
+            <div class="conditional-section active" style="margin-top:1rem;">
+
+                <h5>
+                    <i class="fas fa-times-circle"></i>
+                    تنظیمات لغو
+                </h5>
+
+                <div class="form-grid col-3">
+
+                    <div class="form-group">
+
+                        <label>
+                            امکان لغو
+                        </label>
+
+                        <select
+                            id="cancellationEnabled"
+                            onchange="toggleCancellationFields()"
+                        >
+                            <option value="true">بله</option>
+                            <option value="false" selected>خیر</option>
+                        </select>
+
+                    </div>
+
+                    <div
+                        class="form-group"
+                        id="deadlineGroup"
+                        style="display:none;"
+                    >
+
+                        <label>
+                            مهلت لغو (ساعت قبل از حرکت)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="cancellationDeadline"
+                            value="48"
+                            min="1"
+                        >
+
+                    </div>
+
+                    <div
+                        class="form-group"
+                        id="feeGroup"
+                        style="display:none;"
+                    >
+
+                        <label>
+                            درصد کسر از مبلغ (%)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="cancellationFee"
+                            value="10"
+                            min="0"
+                            max="100"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- وضعیت -->
+            <div class="form-grid" style="margin-top:1rem;">
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-info-circle"></i>
+                        وضعیت تور
+                    </label>
+
+                    <select id="tourStatus">
+                        <option value="draft">پیش‌نویس</option>
+                        <option value="hidden">مخفی</option>
+                        <option value="published">منتشر</option>
+                        <option value="paused">توقف</option>
+                        <option value="completed">اتمام</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>
+                        <i class="fas fa-align-left"></i>
+                        توضیحات
+                    </label>
+
+                    <textarea
+                        id="tourDescription"
+                        rows="2"
+                        placeholder="توضیحات تکمیلی تور..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+            <!-- قیمت نهایی -->
+            <div class="final-price-box" id="finalPriceBox">
+
+                <h3>
+                    <i class="fas fa-calculator"></i>
+                    قیمت نهایی تور (هر نفر)
+                </h3>
+
+                <div class="price" id="finalPrice">
+                    $0
+                </div>
+
+                <small style="color:#6c757d;">
+                    شامل: قیمت پایه + وسیله نقلیه + بیمه
+                </small>
+
+            </div>
+
+            <!-- دکمه‌ها -->
+            <div style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+
+                <button
+                    type="submit"
+                    class="btn btn-tour"
+                    id="submitBtn"
+                >
+                    <i class="fas fa-save"></i>
+                    ثبت تور
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    onclick="toggleAddForm()"
+                >
+                    انصراف
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- ==================== نوار ابزار ==================== -->
+<div class="toolbar">
+
+    <div class="toolbar-left">
+
+        <div class="search-box">
+
+            <i class="fas fa-search"></i>
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="جستجوی تور..."
+                oninput="filterTours()"
+            >
+
+        </div>
+
+        <select
+            class="filter-select"
+            id="statusFilter"
+            onchange="filterTours()"
+        >
+            <option value="all">همه وضعیت‌ها</option>
+            <option value="draft">پیش‌نویس</option>
+            <option value="hidden">مخفی</option>
+            <option value="published">منتشر</option>
+            <option value="paused">توقف</option>
+            <option value="completed">اتمام</option>
+        </select>
+
+        <select
+            class="filter-select"
+            id="typeFilter"
+            onchange="filterTours()"
+        >
+            <option value="all">همه انواع</option>
+            <option value="closed-package">پکیج بسته</option>
+            <option value="semi-closed">نیمه‌بسته</option>
+            <option value="leader-group">لیدری-گروهی</option>
+        </select>
+
+    </div>
+
+</div>
+
+<!-- ==================== جدول ==================== -->
+<div class="card">
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>#</th>
+                    <th>عنوان تور</th>
+                    <th>مبدأ</th>
+                    <th>مقصد</th>
+                    <th>دسته‌بندی</th>
+                    <th>نوع</th>
+                    <th>قیمت</th>
+                    <th>ظرفیت</th>
+                    <th>ثبت‌نامی</th>
+                    <th>درآمد</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="toursTableBody">
+
+                <tr>
+                    <td
+                        colspan="12"
+                        style="text-align:center;padding:3rem;color:#94a3b8;"
+                    >
+                        <i
+                            class="fas fa-spinner fa-spin"
+                            style="font-size:2rem;display:block;margin-bottom:1rem;"
+                        ></i>
+
+                        در حال بارگذاری...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ==================== مودال ==================== -->
+<div class="modal-overlay" id="confirmModal">
+
+    <div class="modal-content">
+
+        <h4 id="modalTitle">
+            تأیید
+        </h4>
+
+        <p id="modalMessage"></p>
+
+        <div class="modal-actions">
+
+            <button
+                class="btn btn-tour"
+                id="modalConfirmBtn"
+            >
+                تأیید
+            </button>
+
+            <button
+                class="btn btn-outline"
+                onclick="closeModal()"
+            >
+                انصراف
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+const API_BASE = '/api';
+
+const token = localStorage.getItem('token');
+
+let allTours = [];
+let allHotels = [];
+let allInsurance = [];
+let allTransports = [];
+let allLeaders = [];
+
+let editingId = null;
+
+
+/* =========================================================
+   ابزارهای عمومی
+========================================================= */
+
+function authHeaders(includeJson = false) {
+
+    const headers = {
+        'Authorization': `Bearer ${token}`
+    };
+
+    if (includeJson) {
+        headers['Content-Type'] = 'application/json';
+    }
+
+    return headers;
+}
+
+
+async function parseApiResponse(response) {
+
+    const text = await response.text();
+
+    if (!text) {
+        return null;
+    }
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        return text;
+    }
+}
+
+
+function escapeHtml(value) {
+
+    if (value === null || value === undefined) {
+        return '';
+    }
+
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+
+function showToast(message, type = 'success') {
+
+    const el = document.getElementById('toast');
+
+    el.textContent = message;
+
+    el.className = `toast ${type} show`;
+
+    setTimeout(() => {
+        el.classList.remove('show');
+    }, 3000);
+}
+
+
+function showModal(title, message, callback) {
+
+    document.getElementById('modalTitle').textContent = title;
+
+    document.getElementById('modalMessage').textContent = message;
+
+    document.getElementById('confirmModal').classList.add('active');
+
+    document.getElementById('modalConfirmBtn').onclick = () => {
+
+        closeModal();
+
+        if (callback) {
+            callback();
+        }
+
+    };
+}
+
+
+function closeModal() {
+
+    document
+        .getElementById('confirmModal')
+        .classList
+        .remove('active');
+}
+
+
+/* =========================================================
+   عنوان خودکار
+========================================================= */
+
+function generateTitle() {
+
+    const category =
+        document.getElementById('tourCategory').value;
+
+    const origin =
+        document.getElementById('tourOrigin').value.trim();
+
+    const destination =
+        document.getElementById('tourDestination').value.trim();
+
+    if (category && origin && destination) {
+
+        document.getElementById('tourTitle').value =
+            `تور ${category} - ${origin} - ${destination}`;
+
+    } else {
+
+        document.getElementById('tourTitle').value = '';
+
+    }
+}
+
+
+/* =========================================================
+   نوع تور
+========================================================= */
+
+function handleTourTypeChange() {
+
+    const type =
+        document.getElementById('tourType').value;
+
+    document
+        .getElementById('semiClosedSection')
+        .classList
+        .toggle('active', type === 'semi-closed');
+
+    document
+        .getElementById('leaderGroupSection')
+        .classList
+        .toggle('active', type === 'leader-group');
+}
+
+
+/* =========================================================
+   تنظیمات لغو
+========================================================= */
+
+function toggleCancellationFields() {
+
+    const enabled =
+        document.getElementById('cancellationEnabled').value === 'true';
+
+    document.getElementById('deadlineGroup').style.display =
+        enabled ? 'flex' : 'none';
+
+    document.getElementById('feeGroup').style.display =
+        enabled ? 'flex' : 'none';
+}
+
+
+/* =========================================================
+   قیمت
+========================================================= */
+
+function getSelectedTransportPrice() {
+
+    const select =
+        document.getElementById('transportSelect');
+
+    const selectedId = select.value;
+
+    if (!selectedId) {
+        return 0;
+    }
+
+    const transport =
+        allTransports.find(item => String(item.id) === String(selectedId));
+
+    if (!transport) {
+        return 0;
+    }
+
+    return Number(
+        transport.economyPrice ??
+        transport.price ??
+        transport.basePrice ??
+        transport.amount ??
+        0
+    ) || 0;
+}
+
+
+function getSelectedInsurancePrice() {
+
+    const select =
+        document.getElementById('tourInsurance');
+
+    const selectedId = select.value;
+
+    if (!selectedId) {
+        return 0;
+    }
+
+    const insurance =
+        allInsurance.find(item => String(item.id) === String(selectedId));
+
+    if (!insurance) {
+        return 0;
+    }
+
+    return Number(insurance.price || 0) || 0;
+}
+
+
+function calculateFinalPrice() {
+
+    const base =
+        Number(document.getElementById('tourPrice').value) || 0;
+
+    const transport =
+        getSelectedTransportPrice();
+
+    const insurance =
+        getSelectedInsurancePrice();
+
+    const finalPrice =
+        base + transport + insurance;
+
+    document.getElementById('finalPrice').textContent =
+        `$${finalPrice.toLocaleString('en-US')}`;
+}
+
+
+/* =========================================================
+   بارگذاری هتل‌ها
+========================================================= */
+
+async function loadHotels() {
+
+    const select =
+        document.getElementById('tourHotel');
+
+    const status =
+        document.getElementById('hotelStatus');
+
+    select.innerHTML =
+        '<option value="">در حال بارگذاری...</option>';
+
+    try {
+
+        const response =
+            await fetch(`${API_BASE}/admin/hotels`, {
+                headers: authHeaders()
+            });
+
+        const result =
+            await parseApiResponse(response);
+
+        if (!response.ok) {
+
+            throw new Error(
+                result?.message ||
+                'خطا در دریافت هتل‌ها'
+            );
+        }
+
+        allHotels =
+            Array.isArray(result)
+                ? result
+                : Array.isArray(result?.hotels)
+                    ? result.hotels
+                    : [];
+
+        const availableHotels =
+            allHotels.filter(hotel => {
+
+                const statusValue =
+                    String(hotel.status || 'active').toLowerCase();
+
+                const published =
+                    hotel.isPublished === undefined
+                        ? true
+                        : hotel.isPublished === true;
+
+                return (
+                    statusValue !== 'inactive' &&
+                    statusValue !== 'disabled' &&
+                    published
+                );
+            });
+
+        select.innerHTML =
+            '<option value="">بدون هتل</option>' +
+            availableHotels.map(hotel => {
+
+                const stars =
+                    hotel.stars
+                        ? ` ⭐ ${hotel.stars}`
+                        : '';
+
+                const city =
+                    hotel.city
+                        ? ` - ${escapeHtml(hotel.city)}`
+                        : '';
+
+                const price =
+                    hotel.price !== undefined &&
+                    hotel.price !== null
+                        ? ` - $${Number(hotel.price).toLocaleString('en-US')}`
+                        : '';
+
+                return `
+                    <option value="${escapeHtml(hotel.id)}">
+                        ${escapeHtml(hotel.name)}${city}${stars}${price}
+                    </option>
+                `;
+
+            }).join('');
+
+        status.textContent =
+            `${availableHotels.length} هتل از دیتابیس بارگذاری شد.`;
+
+        status.style.color =
+            availableHotels.length
+                ? '#10b981'
+                : '#f59e0b';
+
+    } catch (error) {
+
+        console.error('loadHotels error:', error);
+
+        allHotels = [];
+
+        select.innerHTML =
+            '<option value="">هتل در دسترس نیست</option>';
+
+        status.textContent =
+            `خطا در دریافت هتل‌ها: ${error.message}`;
+
+        status.style.color = '#ef4444';
+    }
+}
+
+
+/* =========================================================
+   بارگذاری بیمه‌ها
+========================================================= */
+
+async function loadInsurance() {
+
+    const select =
+        document.getElementById('tourInsurance');
+
+    const status =
+        document.getElementById('insuranceStatus');
+
+    select.innerHTML =
+        '<option value="">در حال بارگذاری...</option>';
+
+    try {
+
+        const response =
+            await fetch(`${API_BASE}/admin/insurance`, {
+                headers: authHeaders()
+            });
+
+        const result =
+            await parseApiResponse(response);
+
+        if (!response.ok) {
+
+            throw new Error(
+                result?.message ||
+                'خطا در دریافت بیمه‌ها'
+            );
+        }
+
+        allInsurance =
+            Array.isArray(result)
+                ? result
+                : Array.isArray(result?.insurance)
+                    ? result.insurance
+                    : [];
+
+        const publishedInsurance =
+            allInsurance.filter(insurance => {
+
+                return (
+                    !insurance.status ||
+                    insurance.status === 'published'
+                );
+
+            });
+
+        select.innerHTML =
+            '<option value="">بدون بیمه</option>' +
+            publishedInsurance.map(insurance => {
+
+                const coverage =
+                    insurance.coverageLevel
+                        ? ` - ${escapeHtml(insurance.coverageLevel)}`
+                        : '';
+
+                const price =
+                    insurance.price !== undefined &&
+                    insurance.price !== null
+                        ? ` - $${Number(insurance.price).toLocaleString('en-US')}`
+                        : '';
+
+                return `
+                    <option value="${escapeHtml(insurance.id)}">
+                        ${escapeHtml(insurance.name)}
+                        - ${escapeHtml(insurance.company || '')}
+                        ${coverage}
+                        ${price}
+                    </option>
+                `;
+
+            }).join('');
+
+        status.textContent =
+            `${publishedInsurance.length} بیمه منتشرشده از دیتابیس بارگذاری شد.`;
+
+        status.style.color =
+            publishedInsurance.length
+                ? '#10b981'
+                : '#f59e0b';
+
+        calculateFinalPrice();
+
+    } catch (error) {
+
+        console.error('loadInsurance error:', error);
+
+        allInsurance = [];
+
+        select.innerHTML =
+            '<option value="">بیمه در دسترس نیست</option>';
+
+        status.textContent =
+            `خطا در دریافت بیمه‌ها: ${error.message}`;
+
+        status.style.color = '#ef4444';
+    }
+}
+
+
+/* =========================================================
+   بارگذاری وسایل نقلیه
+========================================================= */
+
+function normalizeTransportType(type) {
+
+    const value =
+        String(type || '').toLowerCase();
+
+    if (
+        value === 'car' ||
+        value === 'plane' ||
+        value === 'train' ||
+        value === 'bus'
+    ) {
+        return value;
+    }
+
+    return '';
+}
+
+
+function getTransportDisplayName(transport) {
+
+    return (
+        transport.name ||
+        transport.title ||
+        transport.vehicleName ||
+        transport.carModel ||
+        transport.model ||
+        transport.driverName ||
+        'وسیله نقلیه'
+    );
+}
+
+
+function getTransportLocationText(transport) {
+
+    const origin =
+        transport.origin ||
+        transport.baseCity ||
+        transport.from ||
+        '';
+
+    const destination =
+        transport.destination ||
+        transport.to ||
+        '';
+
+    if (origin && destination) {
+        return `${origin} → ${destination}`;
+    }
+
+    if (origin) {
+        return origin;
+    }
+
+    return '';
+}
+
+
+async function loadTransportOptions(preferredId = null, preferredType = null) {
+
+    const typeSelect =
+        document.getElementById('transportType');
+
+    const select =
+        document.getElementById('transportSelect');
+
+    const status =
+        document.getElementById('transportStatus');
+
+    const type =
+        preferredType ||
+        typeSelect.value;
+
+    if (!type || type === 'none') {
+
+        select.innerHTML =
+            '<option value="">ندارد</option>';
+
+        status.textContent =
+            'برای انتخاب وسیله، نوع وسیله را انتخاب کنید.';
+
+        status.style.color = '#94a3b8';
+
+        calculateFinalPrice();
+
+        return;
+    }
+
+    select.innerHTML =
+        '<option value="">در حال بارگذاری...</option>';
+
+    status.textContent =
+        'در حال دریافت وسایل نقلیه از دیتابیس...';
+
+    status.style.color = '#94a3b8';
+
+    try {
+
+        /*
+         * ابتدا API فیلترشده را صدا می‌زنیم.
+         * اگر Backend فیلتر type را پشتیبانی نکند،
+         * نتیجه خالی را به عنوان خطا در نظر نمی‌گیریم
+         * و درخواست عمومی را نیز امتحان می‌کنیم.
+         */
+
+        let response =
+            await fetch(
+                `${API_BASE}/admin/transports?type=${encodeURIComponent(type)}&status=published`,
+                {
+                    headers: authHeaders()
+                }
+            );
+
+        let result =
+            await parseApiResponse(response);
+
+        if (!response.ok) {
+
+            response =
+                await fetch(
+                    `${API_BASE}/admin/transports`,
+                    {
+                        headers: authHeaders()
+                    }
+                );
+
+            result =
+                await parseApiResponse(response);
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result?.message ||
+                    'خطا در دریافت وسایل نقلیه'
+                );
+            }
+        }
+
+        let transports =
+            Array.isArray(result)
+                ? result
+                : Array.isArray(result?.transports)
+                    ? result.transports
+                    : [];
+
+        /*
+         * نگهداری همه وسایل برای محاسبه قیمت و ویرایش
+         */
+        allTransports = transports;
+
+        const normalizedType =
+            normalizeTransportType(type);
+
+        /*
+         * فیلتر سمت Frontend برای سازگاری با
+         * مدل‌های مختلف Transport / Driver
+         */
+        const filtered =
+            transports.filter(transport => {
+
+                const itemType =
+                    normalizeTransportType(
+                        transport.type ||
+                        transport.transportType ||
+                        transport.vehicleType ||
+                        transport.serviceType
+                    );
+
+                /*
+                 * اگر نوع مشخص نیست، آیتم را حذف نمی‌کنیم
+                 * تا با ساختارهای قدیمی Backend نیز سازگار بماند.
+                 */
+                if (!itemType) {
+                    return true;
+                }
+
+                return itemType === normalizedType;
+            });
+
+        select.innerHTML =
+            '<option value="">انتخاب کنید</option>' +
+            filtered.map(transport => {
+
+                const name =
+                    getTransportDisplayName(transport);
+
+                const location =
+                    getTransportLocationText(transport);
+
+                const price =
+                    Number(
+                        transport.economyPrice ??
+                        transport.price ??
+                        transport.basePrice ??
+                        transport.amount ??
+                        0
+                    ) || 0;
+
+                const locationText =
+                    location
+                        ? ` (${escapeHtml(location)})`
+                        : '';
+
+                const priceText =
+                    price > 0
+                        ? ` - $${price.toLocaleString('en-US')}`
+                        : '';
+
+                return `
+                    <option
+                        value="${escapeHtml(transport.id)}"
+                        data-price="${price}"
+                    >
+                        ${escapeHtml(name)}
+                        ${locationText}
+                        ${priceText}
+                    </option>
+                `;
+
+            }).join('');
+
+        if (preferredId) {
+
+            const exists =
+                Array.from(select.options)
+                    .some(
+                        option =>
+                            String(option.value) === String(preferredId)
+                    );
+
+            if (exists) {
+                select.value = String(preferredId);
+            }
+        }
+
+        status.textContent =
+            `${filtered.length} وسیله نقلیه از دیتابیس بارگذاری شد.`;
+
+        status.style.color =
+            filtered.length
+                ? '#10b981'
+                : '#f59e0b';
+
+        calculateFinalPrice();
+
+    } catch (error) {
+
+        console.error('loadTransportOptions error:', error);
+
+        select.innerHTML =
+            '<option value="">وسیله نقلیه در دسترس نیست</option>';
+
+        status.textContent =
+            `خطا در دریافت وسایل نقلیه: ${error.message}`;
+
+        status.style.color = '#ef4444';
+
+        calculateFinalPrice();
+    }
+}
+
+
+/* =========================================================
+   تغییر نوع وسیله
+========================================================= */
+
+document
+    .getElementById('transportSelect')
+    .addEventListener('change', calculateFinalPrice);
+
+
+/* =========================================================
+   بارگذاری تورلیدرها
+========================================================= */
+
+async function loadLeaders() {
+
+    const select =
+        document.getElementById('tourLeaders');
+
+    if (!select) {
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(`${API_BASE}/admin/leaders`, {
+                headers: authHeaders()
+            });
+
+        const result =
+            await parseApiResponse(response);
+
+        if (!response.ok) {
+            throw new Error(
+                result?.message ||
+                'خطا در دریافت تورلیدرها'
+            );
+        }
+
+        allLeaders =
+            Array.isArray(result)
+                ? result
+                : Array.isArray(result?.leaders)
+                    ? result.leaders
+                    : [];
+
+        select.innerHTML =
+            allLeaders.map(leader => {
+
+                const name =
+                    leader.fullName ||
+                    leader.name ||
+                    leader.user?.fullName ||
+                    'تورلیدر';
+
+                return `
+                    <option value="${escapeHtml(leader.id)}">
+                        ${escapeHtml(name)}
+                    </option>
+                `;
+
+            }).join('');
+
+        if (!allLeaders.length) {
+
+            select.innerHTML =
+                '<option value="">تورلیدری یافت نشد</option>';
+
+        }
+
+    } catch (error) {
+
+        console.error('loadLeaders error:', error);
+
+        allLeaders = [];
+
+        select.innerHTML =
+            '<option value="">تورلیدر در دسترس نیست</option>';
+    }
+}
+
+
+/* =========================================================
+   بارگذاری همه منابع فرم
+========================================================= */
+
+async function loadTourResources() {
+
+    await Promise.allSettled([
+        loadHotels(),
+        loadInsurance(),
+        loadLeaders()
+    ]);
+
+}
+
+
+/* =========================================================
+   بارگذاری تورها
+========================================================= */
+
+async function loadTours() {
+
+    const tbody =
+        document.getElementById('toursTableBody');
+
+    tbody.innerHTML = `
+        <tr>
+            <td
+                colspan="12"
+                style="text-align:center;padding:3rem;color:#94a3b8;"
+            >
+                <i
+                    class="fas fa-spinner fa-spin"
+                    style="font-size:2rem;display:block;margin-bottom:1rem;"
+                ></i>
+                در حال بارگذاری تورها...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response =
+            await fetch(`${API_BASE}/admin/tours`, {
+                headers: authHeaders()
+            });
+
+        const result =
+            await parseApiResponse(response);
+
+        if (!response.ok) {
+
+            throw new Error(
+                result?.message ||
+                'خطا در دریافت تورها'
+            );
+        }
+
+        allTours =
+            Array.isArray(result)
+                ? result
+                : Array.isArray(result?.tours)
+                    ? result.tours
+                    : [];
+
+    } catch (error) {
+
+        console.error('loadTours error:', error);
+
+        allTours = [];
+
+        showToast(
+            `❌ ${error.message}`,
+            'error'
+        );
+    }
+
+    renderTours(allTours);
+}
+
+
+/* =========================================================
+   تغییر وضعیت تور
+========================================================= */
+
+async function changeStatus(id, newStatus) {
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE}/admin/tours/${id}/status`,
+                {
+                    method: 'PUT',
+                    headers: authHeaders(true),
+                    body: JSON.stringify({
+                        status: newStatus
+                    })
+                }
+            );
+
+        const result =
+            await parseApiResponse(response);
+
+        if (!response.ok) {
+
+            throw new Error(
+                result?.message ||
+                'خطا در تغییر وضعیت'
+            );
+        }
+
+        showToast('✅ وضعیت تور تغییر کرد.');
+
+        await loadTours();
+
+    } catch (error) {
+
+        console.error('changeStatus error:', error);
+
+        showToast(
+            `❌ ${error.message}`,
+            'error'
+        );
+
+        await loadTours();
+    }
+}
+
+
+/* =========================================================
+   ارسال فرم تور
+========================================================= */
+
+document.getElementById('tourImage')?.addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    const preview = document.getElementById('tourImagePreview');
+    if (!file) { preview.style.display = 'none'; return; }
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+        this.value = ''; preview.style.display = 'none';
+        showToast('❌ تصویر نامعتبر است یا حجم آن بیش از ۵ مگابایت است.', 'error'); return;
+    }
+    preview.src = URL.createObjectURL(file); preview.style.display = 'block';
+});
+
+document
+    .getElementById('tourForm')
+    .addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        const customizeChips =
+            document.querySelectorAll(
+                '#customizeChecks .customize-chip.selected input'
+            );
+
+        const customizableItems =
+            Array.from(customizeChips)
+                .map(input => input.value);
+
+        const leaderSelect =
+            document.getElementById('tourLeaders');
+
+        const selectedLeaders =
+            leaderSelect
+                ? Array.from(leaderSelect.selectedOptions)
+                    .map(option => option.value)
+                    .filter(Boolean)
+                : [];
+
+        const title =
+            document.getElementById('tourTitle').value.trim();
+
+        const slug =
+            title
+                .replace(/\s+/g, '-')
+                .replace(/[^\u0600-\u06FFa-zA-Z0-9-]/g, '')
+                .toLowerCase();
+
+        const hotelId =
+            document.getElementById('tourHotel').value || null;
+
+        const transportId =
+            document.getElementById('transportSelect').value || null;
+
+        const transportType =
+            document.getElementById('transportType').value || null;
+
+        const insuranceId =
+            document.getElementById('tourInsurance').value || null;
+
+        const maxCapacity =
+            parseInt(
+                document.getElementById('tourMaxCapacity').value
+            ) || 1;
+
+        const data = {
+
+            title,
+
+            slug,
+
+            description:
+                document.getElementById('tourDescription').value ||
+                'بدون توضیحات',
+
+            origin:
+                document.getElementById('tourOrigin').value,
+
+            destination:
+                document.getElementById('tourDestination').value,
+
+            category:
+                document.getElementById('tourCategory').value,
+
+            tourType:
+                document.getElementById('tourType').value,
+
+            price:
+                parseFloat(
+                    document.getElementById('tourPrice').value
+                ) || 0,
+
+            childDiscount:
+                document.getElementById('childDiscount').value === 'true',
+
+            maxCapacity,
+
+            minCapacity:
+                parseInt(
+                    document.getElementById('minCapacity')?.value || 1
+                ) || 1,
+
+            availableSeats:
+                maxCapacity,
+
+            startDate:
+                document.getElementById('tourStartDate').value,
+
+            endDate:
+                document.getElementById('tourEndDate').value,
+
+            status:
+                document.getElementById('tourStatus').value,
+
+            cancellationEnabled:
+                document.getElementById('cancellationEnabled').value === 'true',
+
+            cancellationDeadline:
+                document.getElementById('cancellationDeadline').value || null,
+
+            cancellationFee:
+                parseFloat(
+                    document.getElementById('cancellationFee').value
+                ) || 0,
+
+            customizableItems,
+
+            leaders: selectedLeaders,
+
+            /*
+             * =====================================================
+             * منابع واقعی دیتابیس
+             * =====================================================
+             */
+
+            hotelId,
+
+            transportId,
+
+            transportType:
+                transportType === 'none'
+                    ? null
+                    : transportType,
+
+            insuranceId,
+
+            isActive:
+                document.getElementById('tourStatus').value === 'published'
+        };
+
+
+        console.log('========== TOUR PAYLOAD ==========');
+        console.log(data);
+        console.log('hotelId:', hotelId);
+        console.log('transportId:', transportId);
+        console.log('transportType:', transportType);
+        console.log('insuranceId:', insuranceId);
+        console.log('==================================');
+
+
+        let url =
+            `${API_BASE}/admin/tours`;
+
+        let method = 'POST';
+
+        if (editingId) {
+
+            url =
+                `${API_BASE}/admin/tours/${editingId}`;
+
+            method = 'PUT';
+        }
+
+
+        const submitButton =
+            document.getElementById('submitBtn');
+
+        const oldButtonHtml =
+            submitButton.innerHTML;
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML = `
+            <i class="fas fa-spinner fa-spin"></i>
+            در حال ذخیره...
+        `;
+
+
+        try {
+
+            const formData = new FormData();
+            Object.entries(data).forEach(([key, value]) => {
+                formData.append(key, Array.isArray(value) ? JSON.stringify(value) : (value == null ? '' : String(value)));
+            });
+            const selectedImage = document.getElementById('tourImage').files[0];
+            if (selectedImage) formData.append('image', selectedImage);
+
+            const response =
+                await fetch(url, {
+                    method,
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+            const result =
+                await parseApiResponse(response);
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result?.message ||
+                    'خطا در ثبت تور'
+                );
+            }
+
+            showToast(
+                editingId
+                    ? '✅ تور با موفقیت به‌روزرسانی شد!'
+                    : '✅ تور با موفقیت ثبت شد!'
+            );
+
+            /*
+             * ابتدا فرم بسته می‌شود
+             */
+            resetTourForm();
+
+            /*
+             * سپس داده واقعی PostgreSQL دوباره خوانده می‌شود
+             */
+            await loadTours();
+
+        } catch (error) {
+
+            console.error('save tour error:', error);
+
+            showToast(
+                `❌ ${error.message}`,
+                'error'
+            );
+
+        } finally {
+
+            submitButton.disabled = false;
+
+            submitButton.innerHTML =
+                editingId
+                    ? '<i class="fas fa-save"></i> به‌روزرسانی تور'
+                    : '<i class="fas fa-save"></i> ثبت تور';
+        }
+
+    });
+
+
+/* =========================================================
+   حذف تور
+========================================================= */
+
+async function deleteTour(id) {
+
+    showModal(
+        'حذف تور',
+        'آیا از حذف این تور اطمینان دارید؟',
+        async () => {
+
+            try {
+
+                const response =
+                    await fetch(
+                        `${API_BASE}/admin/tours/${id}`,
+                        {
+                            method: 'DELETE',
+                            headers: authHeaders()
+                        }
+                    );
+
+                const result =
+                    await parseApiResponse(response);
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result?.message ||
+                        'خطا در حذف تور'
+                    );
+                }
+
+                showToast('✅ تور با موفقیت حذف شد.');
+
+                await loadTours();
+
+            } catch (error) {
+
+                console.error('deleteTour error:', error);
+
+                showToast(
+                    `❌ ${error.message}`,
+                    'error'
+                );
+            }
+
+        }
+    );
+}
+
+
+/* =========================================================
+   وضعیت
+========================================================= */
+
+function getStatusLabel(status) {
+
+    const labels = {
+
+        draft: 'پیش‌نویس',
+
+        hidden: 'مخفی',
+
+        published: 'منتشر',
+
+        paused: 'توقف',
+
+        completed: 'اتمام',
+
+        cancelled: 'لغو'
+    };
+
+    return labels[status] || status || '-';
+}
+
+
+function getTypeLabel(type) {
+
+    const labels = {
+
+        'closed-package': 'پکیج بسته',
+
+        'semi-closed': 'نیمه‌بسته',
+
+        'leader-group': 'لیدری-گروهی'
+    };
+
+    return labels[type] || type || '-';
+}
+
+
+function getTypeClass(type) {
+
+    const classes = {
+
+        'closed-package': 'type-closed',
+
+        'semi-closed': 'type-semi',
+
+        'leader-group': 'type-leader'
+    };
+
+    return classes[type] || '';
+}
+
+
+/* =========================================================
+   نمایش تورها
+========================================================= */
+
+function renderTours(tours) {
+
+    const tbody =
+        document.getElementById('toursTableBody');
+
+    if (!Array.isArray(tours) || !tours.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td
+                    colspan="12"
+                    style="text-align:center;padding:3rem;"
+                >
+                    <i
+                        class="fas fa-umbrella-beach"
+                        style="font-size:3rem;display:block;margin-bottom:1rem;color:#94a3b8;"
+                    ></i>
+
+                    هیچ توری یافت نشد
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+
+    tbody.innerHTML =
+        tours.map((tour, index) => {
+
+            const registeredCount =
+                tour.registeredCount ||
+                tour.bookedSeats ||
+                tour.reservedSeats ||
+                0;
+
+            const revenue =
+                tour.revenue ||
+                0;
+
+            const availableSeats =
+                tour.availableSeats !== undefined &&
+                tour.availableSeats !== null
+                    ? tour.availableSeats
+                    : Math.max(
+                        Number(tour.maxCapacity || 0) -
+                        Number(registeredCount || 0),
+                        0
+                    );
+
+            return `
+
+                <tr>
+
+                    <td>
+                        ${index + 1}
+                    </td>
+
+                    <td>
+
+                        ${tour.image && tour.image !== 'default-tour.jpg' ? `<img src="${tour.image.startsWith('http') ? tour.image : `${API_BASE.replace(/\/api\/?$/, '')}${tour.image.startsWith('/') ? '' : '/'}${tour.image}`}" alt="تصویر تور" style="width:64px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-left:8px;">` : ''}
+                        <strong>
+                            ${escapeHtml(tour.title)}
+                        </strong>
+
+                        <br>
+
+                        <small style="color:#94a3b8;">
+
+                            ${
+                                tour.startDate
+                                    ? new Date(
+                                        tour.startDate
+                                    ).toLocaleDateString('fa-IR')
+                                    : '-'
+                            }
+
+                        </small>
+
+                    </td>
+
+                    <td>
+                        ${escapeHtml(tour.origin || '-')}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(tour.destination || '-')}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(tour.category || '-')}
+                    </td>
+
+                    <td>
+
+                        <span
+                            class="tour-type-badge ${getTypeClass(tour.tourType)}"
+                        >
+                            ${escapeHtml(
+                                getTypeLabel(tour.tourType)
+                            )}
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <strong style="color:#059669;">
+                            $${Number(
+                                tour.price || 0
+                            ).toLocaleString('en-US')}
+                        </strong>
+
+                    </td>
+
+                    <td>
+                        ${availableSeats}/${tour.maxCapacity || 0}
+                    </td>
+
+                    <td>
+
+                        <div class="mini-stat">
+
+                            <span
+                                class="val"
+                                style="color:#3b82f6;"
+                            >
+                                ${registeredCount}
+                            </span>
+
+                            <br>
+
+                            <span class="lbl">
+                                نفر
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <div class="mini-stat">
+
+                            <span
+                                class="val"
+                                style="color:#10b981;"
+                            >
+                                $${Number(
+                                    revenue || 0
+                                ).toLocaleString('en-US')}
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <select
+                            class="status-select"
+                            onchange="changeStatus('${escapeHtml(tour.id)}', this.value)"
+                            style="
+                                padding:0.3rem;
+                                border-radius:6px;
+                                border:1px solid #e2e8f0;
+                                font-size:0.8rem;
+                            "
+                        >
+
+                            <option
+                                value="draft"
+                                ${tour.status === 'draft' ? 'selected' : ''}
+                            >
+                                پیش‌نویس
+                            </option>
+
+                            <option
+                                value="hidden"
+                                ${tour.status === 'hidden' ? 'selected' : ''}
+                            >
+                                مخفی
+                            </option>
+
+                            <option
+                                value="published"
+                                ${tour.status === 'published' ? 'selected' : ''}
+                            >
+                                منتشر
+                            </option>
+
+                            <option
+                                value="paused"
+                                ${tour.status === 'paused' ? 'selected' : ''}
+                            >
+                                توقف
+                            </option>
+
+                            <option
+                                value="completed"
+                                ${tour.status === 'completed' ? 'selected' : ''}
+                            >
+                                اتمام
+                            </option>
+
+                        </select>
+
+                    </td>
+
+                    <td>
+
+                        <div class="action-btns">
+
+                            <button
+                                class="btn-icon edit"
+                                onclick="editTour('${escapeHtml(tour.id)}')"
+                                title="ویرایش"
+                            >
+                                <i class="fas fa-edit"></i>
+                            </button>
+
+                            <button
+                                class="btn-icon delete"
+                                onclick="deleteTour('${escapeHtml(tour.id)}')"
+                                title="حذف"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </button>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join('');
+}
+
+
+/* =========================================================
+   فیلتر تورها
+========================================================= */
+
+function filterTours() {
+
+    const search =
+        document
+            .getElementById('searchInput')
+            .value
+            .trim()
+            .toLowerCase();
+
+    const status =
+        document.getElementById('statusFilter').value;
+
+    const type =
+        document.getElementById('typeFilter').value;
+
+
+    const filtered =
+        allTours.filter(tour => {
+
+            const title =
+                String(tour.title || '').toLowerCase();
+
+            const origin =
+                String(tour.origin || '').toLowerCase();
+
+            const destination =
+                String(tour.destination || '').toLowerCase();
+
+            const matchesSearch =
+                !search ||
+                title.includes(search) ||
+                origin.includes(search) ||
+                destination.includes(search);
+
+            const matchesStatus =
+                status === 'all' ||
+                tour.status === status;
+
+            const matchesType =
+                type === 'all' ||
+                tour.tourType === type;
+
+            return (
+                matchesSearch &&
+                matchesStatus &&
+                matchesType
+            );
+        });
+
+
+    renderTours(filtered);
+}
+
+
+/* =========================================================
+   باز و بسته کردن فرم
+========================================================= */
+
+function toggleAddForm() {
+
+    const container =
+        document.getElementById('addFormContainer');
+
+    if (container.classList.contains('open')) {
+
+        resetTourForm();
+
+    } else {
+
+        container.classList.add('open');
+
+        container.scrollIntoView({
+            behavior: 'smooth'
+        });
+
+        /*
+         * هر بار فرم باز می‌شود،
+         * منابع را از دیتابیس تازه می‌خوانیم.
+         */
+        loadTourResources();
+
+    }
+}
+
+
+/* =========================================================
+   ریست کامل فرم
+========================================================= */
+
+function resetTourForm() {
+
+    const container =
+        document.getElementById('addFormContainer');
+
+    document.getElementById('tourForm').reset();
+    const tourImageInput = document.getElementById('tourImage');
+    const tourImagePreview = document.getElementById('tourImagePreview');
+    if (tourImageInput) tourImageInput.value = '';
+    if (tourImagePreview) { tourImagePreview.removeAttribute('src'); tourImagePreview.style.display = 'none'; }
+
+    editingId = null;
+
+    document.getElementById('tourId').value = '';
+
+    document.getElementById('formTitle').textContent =
+        'ثبت تور جدید';
+
+    document.getElementById('submitBtn').innerHTML =
+        '<i class="fas fa-save"></i> ثبت تور';
+
+    document
+        .getElementById('semiClosedSection')
+        .classList
+        .remove('active');
+
+    document
+        .getElementById('leaderGroupSection')
+        .classList
+        .remove('active');
+
+
+    /*
+     * ریست انتخاب‌های منابع
+     */
+    document.getElementById('tourHotel').value = '';
+
+    document.getElementById('tourInsurance').value = '';
+
+    document.getElementById('transportType').value = 'none';
+
+    document.getElementById('transportSelect').innerHTML =
+        '<option value="">ندارد</option>';
+
+
+    /*
+     * ریست چیپ‌ها
+     */
+    document
+        .querySelectorAll('.customize-chip')
+        .forEach(chip => {
+            chip.classList.remove('selected');
+
+            const input =
+                chip.querySelector('input');
+
+            if (input) {
+                input.checked = false;
+            }
+        });
+
+
+    /*
+     * بستن فرم
+     */
+    container.classList.remove('open');
+
+    toggleCancellationFields();
+
+    calculateFinalPrice();
+}
+
+
+/* =========================================================
+   ویرایش تور
+========================================================= */
+
+async function editTour(id) {
+
+    const tour =
+        allTours.find(
+            item => String(item.id) === String(id)
+        );
+
+    if (!tour) {
+
+        showToast(
+            '❌ اطلاعات تور پیدا نشد.',
+            'error'
+        );
+
+        return;
+    }
+
+
+    editingId = id;
+
+
+    /*
+     * اطلاعات پایه
+     */
+    document.getElementById('tourId').value =
+        tour.id || '';
+
+    document.getElementById('tourOrigin').value =
+        tour.origin || '';
+
+    document.getElementById('tourDestination').value =
+        tour.destination || '';
+
+    document.getElementById('tourCategory').value =
+        tour.category || '';
+
+    generateTitle();
+
+
+    /*
+     * نوع تور
+     */
+    document.getElementById('tourType').value =
+        tour.tourType || '';
+
+    handleTourTypeChange();
+
+
+    /*
+     * تاریخ‌ها
+     */
+    document.getElementById('tourStartDate').value =
+        formatDateForInput(tour.startDate);
+
+    document.getElementById('tourEndDate').value =
+        formatDateForInput(tour.endDate);
+
+
+    /*
+     * قیمت و ظرفیت
+     */
+    document.getElementById('tourPrice').value =
+        tour.price ?? '';
+
+    document.getElementById('tourMaxCapacity').value =
+        tour.maxCapacity || 10;
+
+    document.getElementById('childDiscount').value =
+        tour.childDiscount === false
+            ? 'false'
+            : 'true';
+
+
+    /*
+     * حداقل ظرفیت
+     */
+    if (document.getElementById('minCapacity')) {
+
+        document.getElementById('minCapacity').value =
+            tour.minCapacity || 1;
+    }
+
+
+    /*
+     * وضعیت و توضیحات
+     */
+    document.getElementById('tourStatus').value =
+        tour.status || 'draft';
+
+    document.getElementById('tourDescription').value =
+        tour.description || '';
+
+    const existingImagePreview = document.getElementById('tourImagePreview');
+    const existingImagePath = tour.image && tour.image !== 'default-tour.jpg'
+        ? (tour.image.startsWith('http') ? tour.image : `${API_BASE.replace(/\/api\/?$/, '')}${tour.image.startsWith('/') ? '' : '/'}${tour.image}`)
+        : '';
+    if (existingImagePreview) {
+        if (existingImagePath) { existingImagePreview.src = existingImagePath; existingImagePreview.style.display = 'block'; }
+        else { existingImagePreview.removeAttribute('src'); existingImagePreview.style.display = 'none'; }
+    }
+    const imageInputForEdit = document.getElementById('tourImage');
+    if (imageInputForEdit) imageInputForEdit.value = '';
+
+
+    /*
+     * تنظیمات لغو
+     */
+    document.getElementById('cancellationEnabled').value =
+        tour.cancellationEnabled
+            ? 'true'
+            : 'false';
+
+    toggleCancellationFields();
+
+    document.getElementById('cancellationDeadline').value =
+        tour.cancellationDeadline || 48;
+
+    document.getElementById('cancellationFee').value =
+        tour.cancellationFee || 10;
+
+
+    /*
+     * منابع دیتابیس
+     *
+     * ممکن است Backend نام فیلدها را با
+     * include نیز برگرداند.
+     */
+    const hotelId =
+        tour.hotelId ||
+        tour.hotel?.id ||
+        '';
+
+    const insuranceId =
+        tour.insuranceId ||
+        tour.insurance?.id ||
+        '';
+
+    const transportId =
+        tour.transportId ||
+        tour.transport?.id ||
+        '';
+
+    const transportType =
+        tour.transportType ||
+        tour.transport?.type ||
+        tour.transport?.transportType ||
+        'none';
+
+
+    /*
+     * ابتدا منابع را دوباره از دیتابیس می‌خوانیم
+     */
+    await loadTourResources();
+
+
+    /*
+     * هتل
+     */
+    const hotelSelect =
+        document.getElementById('tourHotel');
+
+    if (
+        hotelId &&
+        Array.from(hotelSelect.options)
+            .some(
+                option =>
+                    String(option.value) === String(hotelId)
+            )
+    ) {
+
+        hotelSelect.value =
+            String(hotelId);
+
+    } else {
+
+        hotelSelect.value = '';
+    }
+
+
+    /*
+     * بیمه
+     */
+    const insuranceSelect =
+        document.getElementById('tourInsurance');
+
+    if (
+        insuranceId &&
+        Array.from(insuranceSelect.options)
+            .some(
+                option =>
+                    String(option.value) === String(insuranceId)
+            )
+    ) {
+
+        insuranceSelect.value =
+            String(insuranceId);
+
+    } else {
+
+        insuranceSelect.value = '';
+    }
+
+
+    /*
+     * وسیله نقلیه
+     */
+    const transportTypeSelect =
+        document.getElementById('transportType');
+
+    const normalizedTransportType =
+        normalizeTransportType(transportType);
+
+    transportTypeSelect.value =
+        normalizedTransportType || 'none';
+
+
+    await loadTransportOptions(
+        transportId || null,
+        normalizedTransportType || 'none'
+    );
+
+
+    /*
+     * لیدرها
+     */
+    const selectedLeaderIds =
+        Array.isArray(tour.leaders)
+            ? tour.leaders.map(
+                leader =>
+                    typeof leader === 'object'
+                        ? leader.id
+                        : leader
+            )
+            : Array.isArray(tour.tourLeaders)
+                ? tour.tourLeaders.map(
+                    leader =>
+                        typeof leader === 'object'
+                            ? leader.id
+                            : leader
+                )
+                : [];
+
+
+    const leaderSelect =
+        document.getElementById('tourLeaders');
+
+    if (leaderSelect) {
+
+        Array.from(leaderSelect.options)
+            .forEach(option => {
+
+                option.selected =
+                    selectedLeaderIds
+                        .map(String)
+                        .includes(
+                            String(option.value)
+                        );
+            });
+    }
+
+
+    /*
+     * موارد قابل شخصی‌سازی
+     */
+    const customizableItems =
+        Array.isArray(tour.customizableItems)
+            ? tour.customizableItems
+            : [];
+
+
+    document
+        .querySelectorAll(
+            '#customizeChecks .customize-chip'
+        )
+        .forEach(chip => {
+
+            const input =
+                chip.querySelector('input');
+
+            if (!input) {
+                return;
+            }
+
+            const selected =
+                customizableItems.includes(
+                    input.value
+                );
+
+            input.checked = selected;
+
+            chip.classList.toggle(
+                'selected',
+                selected
+            );
+        });
+
+
+    /*
+     * قیمت نهایی
+     */
+    calculateFinalPrice();
+
+
+    /*
+     * عنوان فرم
+     */
+    document.getElementById('formTitle').textContent =
+        'ویرایش تور';
+
+    document.getElementById('submitBtn').innerHTML =
+        '<i class="fas fa-save"></i> به‌روزرسانی تور';
+
+
+    /*
+     * باز کردن فرم
+     */
+    const container =
+        document.getElementById('addFormContainer');
+
+    if (!container.classList.contains('open')) {
+
+        container.classList.add('open');
+    }
+
+    container.scrollIntoView({
+        behavior: 'smooth'
+    });
+
+}
+
+
+/* =========================================================
+   تبدیل تاریخ برای input[type=date]
+========================================================= */
+
+function formatDateForInput(value) {
+
+    if (!value) {
+        return '';
+    }
+
+    const stringValue =
+        String(value);
+
+    /*
+     * اگر قبلاً YYYY-MM-DD باشد
+     */
+    if (/^\d{4}-\d{2}-\d{2}$/.test(stringValue)) {
+
+        return stringValue;
+    }
+
+    const date =
+        new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+
+        return '';
+    }
+
+    return date
+        .toISOString()
+        .slice(0, 10);
+}
+
+
+/* =========================================================
+   انتخاب چیپ‌ها
+========================================================= */
+
+function setupCustomizeChips() {
+
+    document
+        .querySelectorAll('.customize-chip')
+        .forEach(chip => {
+
+            chip.addEventListener(
+                'click',
+                function () {
+
+                    const input =
+                        this.querySelector('input');
+
+                    const isSelected =
+                        !this.classList.contains('selected');
+
+                    this.classList.toggle(
+                        'selected',
+                        isSelected
+                    );
+
+                    if (input) {
+                        input.checked =
+                            isSelected;
+                    }
+                }
+            );
+
+        });
+}
+
+
+/* =========================================================
+   تغییر انتخاب هتل / بیمه
+========================================================= */
+
+document
+    .getElementById('tourHotel')
+    .addEventListener(
+        'change',
+        calculateFinalPrice
+    );
+
+
+document
+    .getElementById('tourInsurance')
+    .addEventListener(
+        'change',
+        calculateFinalPrice
+    );
+
+
+/* =========================================================
+   مقداردهی اولیه
+========================================================= */
+
+document.addEventListener(
+    'DOMContentLoaded',
+    async function () {
+
+        if (!token) {
+
+            showToast(
+                '❌ نشست کاربر پیدا نشد. لطفاً دوباره وارد شوید.',
+                'error'
+            );
+
+            return;
+        }
+
+
+        setupCustomizeChips();
+
+
+        toggleCancellationFields();
+
+
+        /*
+         * سه منبع اصلی فرم
+         */
+        await loadTourResources();
+
+
+        /*
+         * تورها
+         */
+        await loadTours();
+
+
+        /*
+         * مقدار اولیه قیمت
+         */
+        calculateFinalPrice();
+    }
+);
+
+</script>
+
+</body>
+</html>
